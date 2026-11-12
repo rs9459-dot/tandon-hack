@@ -14,6 +14,8 @@ if (explorer) {
     ar32: 0, el14: 0,
     ao: 0, gi: 0, probe: 0, lod16: 0, lc69: 0, nosim: 1, nodress: 1, tw: 0, hero: 0, life: 0, vg36: 0, trains: 0,
     gfx: 'ssr:0,godrays:0,motionBlur:0,grain:0,chromAb:0,sharpness:0.2,definition:0.15', time: 'day' };
+  // Touch-first devices are usually phones and tablets: a tighter detail radius and smaller shadow map spare their GPUs.
+  if (matchMedia('(pointer: coarse)').matches) Object.assign(defaults, { near: 350, sm: 512 });
   for (const [key, value] of Object.entries(defaults)) if (!url.searchParams.has(key)) url.searchParams.set(key, value);
   history.replaceState(null, '', url);
   document.querySelector('#loading h1').textContent = 'NYC Building Explorer';

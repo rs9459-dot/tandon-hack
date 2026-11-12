@@ -166,6 +166,14 @@ test('left clicks tolerate small jitter, while pans, drags, and canceled gesture
   assert.equal(isClick(null, { button: 0, clientX: 100, clientY: 200 }), false);
 });
 
+test('touch taps allow finger jitter, while pinches never select', () => {
+  const start = { button: 0, x: 100, y: 200, dragged: false, pointerType: 'touch' };
+  assert.equal(isClick(start, { button: 0, clientX: 106, clientY: 206 }), true);
+  assert.equal(isClick(start, { button: 0, clientX: 111, clientY: 200 }), false);
+  assert.equal(isClick({ ...start, multi: true }, { button: 0, clientX: 100, clientY: 200 }), false);
+  assert.equal(isClick({ ...start, pointerType: 'mouse' }, { button: 0, clientX: 106, clientY: 200 }), false);
+});
+
 const snapshot = JSON.parse(fs.readFileSync(new URL('../../src/explorer/flatbush-hpd.json', import.meta.url), 'utf8'));
 
 test('the verified HPD snapshot contains 98 open and 31 closed violations for the correct BIN', () => {

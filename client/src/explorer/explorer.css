@@ -8,7 +8,7 @@
 .building-explorer #bar div { background: #c1ed89; }
 .building-explorer button, .building-explorer a { -webkit-tap-highlight-color: transparent; }
 .building-explorer button { font: inherit; cursor: pointer; border: 1px solid #425a60; color: #edf4f3; background: #20383e; border-radius: 8px; padding: 10px 14px; }
-.building-explorer button:hover { background: #304d53; border-color: #78999e; }
+@media (hover: hover) { .building-explorer button:hover { background: #304d53; border-color: #78999e; } }
 .building-explorer button:disabled { opacity: .4; cursor: default; }
 .building-explorer :focus-visible { outline: 2px solid #c1ed89; outline-offset: 3px; }
 .building-explorer [hidden] { display: none !important; }
@@ -21,11 +21,11 @@
 .brand-note { padding-left: 17px; border-left: 1px solid #ffffff26; font-size: 11px; color: #a8bfc1; }
 .header-actions { display: flex; gap: 8px; margin-left: auto; }
 #explorer .primary { background: #c1ed89; border-color: #c1ed89; color: #14291f; font-weight: 650; }
-#explorer .primary:hover { background: #d4f7aa; }
+@media (hover: hover) { #explorer .primary:hover { background: #d4f7aa; } }
 .place-nav { position: absolute; top: 108px; left: 24px; display: flex; gap: 5px; border-radius: 10px; padding: 6px; background: #10282deb; border: 1px solid #ffffff25; backdrop-filter: blur(12px); }
 #explorer .place-nav button { background: transparent; border-color: transparent; color: #bfcfd1; padding: 9px 14px; }
 #explorer .place-nav button[aria-pressed="true"] { background: #e8f0e8; color: #193039; }
-#explorer .place-nav button:hover { border-color: #628589; }
+@media (hover: hover) { #explorer .place-nav button:hover { border-color: #628589; } }
 .panel { position: absolute; top: 170px; right: 24px; width: 340px; max-height: calc(100dvh - 235px); overflow: auto; border: 1px solid #ffffff2b; border-radius: 13px; background: #10282df5; box-shadow: 0 18px 45px #0003; backdrop-filter: blur(14px); scrollbar-width: thin; scrollbar-color: #527077 transparent; }
 .panel-section { padding: 22px; }
 .panel-section + .panel-section { border-top: 1px solid #ffffff1c; }
@@ -80,8 +80,68 @@
 #case-pin:after { content: ''; position: absolute; bottom: -7px; left: calc(50% - 6px); border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid #b1372e; }
 @keyframes pulse { 50% { opacity: .3; } }
 @media (max-width: 1000px) { .brand-note { display: none; } .attribution { bottom: 5px; } .status { bottom: 40px; } .map-tools { bottom: 95px; } .map-caption { bottom: 150px; } }
-@media (max-width: 720px) { #explorer header { left: 10px; top: 10px; right: 10px; padding: 10px; gap: 8px; } .brand { font-size: 16px; } .brand-mark { display: none; } .header-actions button { font-size: 11px; padding: 8px; } .place-nav { left: 10px; right: 10px; top: 76px; overflow-x: auto; } #explorer .place-nav button { white-space: nowrap; padding: 8px; font-size: 11px; } .panel { top: 133px; right: 10px; width: 290px; max-height: calc(100dvh - 230px); } .panel-section { padding: 16px; } .map-caption { display: none; } .map-tools { left: 10px; } .status { left: 10px; font-size: 10px; max-width: calc(100% - 50px); } .attribution { right: 10px; font-size: 8px; } }
-@media (prefers-reduced-motion: reduce) { .status-dot { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .status-dot { animation: none !important; } #explorer .panel { transition: none; } }
 
 #explorer header, #explorer .place-nav, #explorer .panel, #explorer .map-tools, #explorer .status { z-index: 2; }
 #case-pin { z-index: 1; }
+
+/* Small screens. On wide screens the dock is layout-transparent and the sheet handle is hidden. */
+.dock { display: contents; }
+#explorer .sheet-handle { display: none; }
+#explorer {
+  --gutter-t: max(10px, env(safe-area-inset-top)); --gutter-b: max(10px, env(safe-area-inset-bottom));
+  --gutter-l: max(10px, env(safe-area-inset-left)); --gutter-r: max(10px, env(safe-area-inset-right));
+}
+@media (pointer: coarse) {
+  .building-explorer button:not(#case-pin) { min-height: 44px; }
+  #explorer .icon-button { width: 44px; height: 44px; }
+  #explorer .status button { min-height: 32px; }
+}
+/* Map tools, status and credits stack in one column instead of fixed offsets that collide. */
+@media (max-width: 720px), (max-height: 560px) {
+  .dock { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; position: absolute; left: var(--gutter-l); pointer-events: none; }
+  .dock > .map-tools, .dock > .status, .dock > .attribution { position: static; }
+  #explorer .status { font-size: 10px; padding: 9px 12px; max-width: 100%; }
+  .attribution { text-align: left; font-size: 8px; line-height: 1.6; }
+  .map-caption { display: none; }
+  .panel-section { padding: 16px; }
+}
+/* Phones in portrait: the panel becomes a bottom sheet that peeks above the home indicator. */
+@media (max-width: 720px) {
+  #explorer { --peek: 56px; }
+  #explorer header { left: var(--gutter-l); right: var(--gutter-r); top: var(--gutter-t); padding: 10px; gap: 8px; }
+  .brand { font-size: 16px; white-space: nowrap; }
+  .brand-mark { display: none; }
+  .header-actions button { font-size: 11px; padding: 8px 10px; white-space: nowrap; }
+  .place-nav { left: var(--gutter-l); right: var(--gutter-r); top: calc(var(--gutter-t) + 74px); overflow-x: auto; scrollbar-width: none; }
+  #explorer .place-nav button { white-space: nowrap; padding: 8px 10px; font-size: 11px; flex-shrink: 0; }
+  #explorer .panel {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; z-index: 3;
+    max-height: min(62dvh, calc(100dvh - var(--gutter-t) - 150px));
+    border-radius: 16px 16px 0 0; border-bottom: none; overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(calc(100% - var(--peek) - env(safe-area-inset-bottom))); transition: transform .25s ease;
+  }
+  #explorer .panel[data-expanded="true"] { transform: none; }
+  #explorer .panel[data-expanded="false"] { overflow: hidden; }
+  #explorer .sheet-handle {
+    display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 1;
+    width: 100%; height: var(--peek); padding: 12px 16px 0; text-align: left;
+    background: #10282d; border: none; border-radius: 16px 16px 0 0;
+  }
+  .sheet-grip { position: absolute; top: 7px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: 2px; background: #ffffff40; }
+  #sheet-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet-hint { font-size: 11px; color: #a9c2c2; white-space: nowrap; }
+  .dock { right: var(--gutter-r); bottom: calc(var(--peek) + env(safe-area-inset-bottom) + 10px); }
+}
+@media (max-width: 420px) { .brand span { display: none; } }
+/* Landscape phones: keep the side panel, but compact the chrome so the map keeps its height. */
+@media (min-width: 721px) and (max-height: 560px) {
+  #explorer header { left: var(--gutter-l); right: var(--gutter-r); top: var(--gutter-t); padding: 8px 12px; }
+  .brand-mark { width: 28px; height: 28px; }
+  .place-nav { left: var(--gutter-l); top: calc(var(--gutter-t) + 70px); }
+  #explorer .place-nav button { padding: 7px 11px; }
+  .panel { top: calc(var(--gutter-t) + 70px); right: var(--gutter-r); width: 300px; max-height: calc(100dvh - var(--gutter-t) - 70px - var(--gutter-b)); }
+  .panel h1 { font-size: 22px; }
+  .dock { right: calc(var(--gutter-r) + 312px); bottom: var(--gutter-b); }
+}

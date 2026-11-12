@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BuildingPicker, pickingGeometry } from './picking.js';
-import { DATASET_VERSION, STORAGE_KEY, parseSavedBuilding, isClick } from './records.js';
+import { DATASET_VERSION, STORAGE_KEY, parseSavedBuilding, isClick, tapSlop } from './records.js';
 import { FLATBUSH_CASE, caseForBuilding } from './cases.js';
 import hpd from './flatbush-hpd.json';
 import { project } from '../shared/geo.js';
@@ -26,7 +26,9 @@ const template = `
     <div class="header-actions"><button id="show-case">⚑ Flatbush case</button><button id="go-saved" class="primary" disabled>My building ↗</button></div>
   </header>
   <nav class="place-nav" aria-label="Explore a borough"></nav>
-  <aside class="panel" aria-label="Building information">
+  <aside class="panel" aria-label="Building information" data-expanded="false">
+    <button class="sheet-handle" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-body"><span class="sheet-grip" aria-hidden="true"></span><span id="sheet-title">Explore NYC</span><span class="sheet-hint" id="sheet-hint">Tap a building</span></button>
+    <div id="sheet-body">
     <div id="intro" class="panel-section">
       <div class="eyebrow">A city worth knowing</div><h1>Every building<br>has a story.</h1>
       <p>Explore New York in 3D. Pick a building to see its model profile and make it yours.</p>
@@ -63,11 +65,14 @@ const template = `
       </section>
     </div>
     <section class="panel-section" id="saved-section" hidden><div class="eyebrow">Saved in this browser</div><p id="saved-summary"></p><button id="return-saved" class="wide">Go to my building ↗</button><button id="remove-saved" class="text-button">Remove saved building</button></section>
+    </div>
   </aside>
   <div class="map-caption"><b id="place-caption">Lower Manhattan</b><span>New York City / 3D explorer</span></div>
+  <div class="dock">
   <div class="map-tools"><button id="reset-view">↺ Reset view</button><button id="toggle-guide" aria-expanded="true">Controls</button></div>
   <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><span id="status-text">Loading buildings…</span><button id="retry-assets" hidden>Retry</button></div>
   <div class="attribution"><span id="controls-guide">Drag to orbit · Right-drag to pan · Scroll to zoom · Esc to clear<br></span><a href="https://github.com/mkturkcan/valdrada" target="_blank" rel="noopener noreferrer">Valdrada</a> · NYC Open Data · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><br><a href="/explorer-credits.html" target="_blank" rel="noopener noreferrer">Data & asset credits</a> · <a href="/?mode=simulation">Original simulator</a></div>
+  </div>
   <button id="case-pin" aria-label="Open 1321 Flatbush Avenue flagged profile">⚑ ${hpd.open} open · 1321 Flatbush Ave</button>
 `;
 
@@ -76,8 +81,26 @@ export function createExplorer({ engine, streamer }) {
   document.body.append(root);
   const $ = id => root.querySelector(`#${id}`);
   const canvas = engine.renderer.domElement;
-  canvas.setAttribute('aria-label', 'Interactive 3D NYC map. Drag to orbit, right-drag to pan, scroll to zoom, click a building to inspect.');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  canvas.setAttribute('aria-label', coarse
+    ? 'Interactive 3D NYC map. Drag to orbit, pinch to zoom, two-finger drag to pan, tap a building to inspect.'
+    : 'Interactive 3D NYC map. Drag to orbit, right-drag to pan, scroll to zoom, click a building to inspect.');
   canvas.tabIndex = 0;
+  if (coarse) {
+    $('controls-guide').firstChild.textContent = 'Drag to orbit · Pinch to zoom · Two-finger drag to pan · Tap a building';
+    root.querySelector('.steps li:nth-child(2)').textContent = 'Tap a nearby building.';
+  } else $('sheet-hint').textContent = 'Click a building';
+  // Under 720px the panel is a bottom sheet; collapsed, its contents leave the tab order.
+  const panel = root.querySelector('.panel'), sheetQuery = matchMedia('(max-width: 720px)');
+  const idleHint = $('sheet-hint').textContent;
+  function setSheet(expanded) {
+    panel.dataset.expanded = String(expanded);
+    $('sheet-toggle').setAttribute('aria-expanded', String(expanded));
+    $('sheet-body').inert = sheetQuery.matches && !expanded;
+    if (!expanded) panel.scrollTop = 0;
+  }
+  $('sheet-toggle').onclick = () => setSheet(panel.dataset.expanded !== 'true');
+  sheetQuery.addEventListener('change', () => setSheet(panel.dataset.expanded === 'true'));
   const camera = engine.camera;
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = .12;
@@ -135,9 +158,12 @@ export function createExplorer({ engine, streamer }) {
   function select(record) {
     pending = null; selected = record; clearHighlight();
     $('intro').hidden = !!record; $('profile').hidden = !record;
-    if (!record) { renderSaved(); return; }
+    if (!record) { $('sheet-title').textContent = 'Explore NYC'; $('sheet-hint').textContent = idleHint; setSheet(false); renderSaved(); return; }
     const matchedCase = caseForBuilding(record);
     $('building-title').textContent = matchedCase ? matchedCase.address : `Building ${record.recordIndex + 1}`;
+    $('sheet-title').textContent = $('building-title').textContent;
+    $('sheet-hint').textContent = matchedCase ? '⚑ Flagged case' : 'Selected building';
+    setSheet(true);
     $('building-location').textContent = `${record.latitude.toFixed(5)}° N, ${Math.abs(record.longitude).toFixed(5)}° W`;
     $('height').textContent = `${record.height.toFixed(1)} m`;
     $('floors').textContent = record.floors === null ? 'Unknown' : format.format(record.floors);
@@ -211,15 +237,21 @@ export function createExplorer({ engine, streamer }) {
     if (streamer.failures?.size) { streamer.retryFailures(); pendingSince = performance.now(); notify('Retrying city tiles…'); }
     else location.reload();
   };
+  const activePointers = new Set();
   canvas.addEventListener('pointerdown', event => {
     if (pending) { pending = null; notify('Building navigation cancelled.'); }
-    pointer = { button: event.button, x: event.clientX, y: event.clientY, dragged: false, id: event.pointerId };
+    if (event.isPrimary) activePointers.clear(); // a new gesture; drop any pointer whose release was missed
+    activePointers.add(event.pointerId);
+    // A second finger turns the gesture into a pinch or pan; neither finger may select on release.
+    if (activePointers.size > 1) { if (pointer) pointer.multi = true; return; }
+    pointer = { button: event.button, x: event.clientX, y: event.clientY, dragged: false, multi: false, id: event.pointerId, pointerType: event.pointerType };
   });
   canvas.addEventListener('pointermove', event => {
-    if (pointer && Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) > 5) pointer.dragged = true;
+    if (event.pointerId === pointer?.id && Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) > tapSlop(pointer.pointerType)) pointer.dragged = true;
   });
-  canvas.addEventListener('pointercancel', () => { pointer = null; });
+  canvas.addEventListener('pointercancel', event => { activePointers.delete(event.pointerId); pointer = null; });
   canvas.addEventListener('pointerup', event => {
+    activePointers.delete(event.pointerId);
     if (event.pointerId !== pointer?.id) return;
     const click = isClick(pointer, event); pointer = null;
     if (!click) return;
