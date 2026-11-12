@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lazyAssets } from './tools/lazyAssets.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,6 +19,8 @@ if (process.env.NYC_NOHMR === '1') {
 // a SUBPROJECT consumed through the `@nyc` alias — see src/world/nycDress.js.
 export default defineConfig({
   base: './',
+  // tiles/models/textures missing from client/public are fetched from the pinned release on first request (tools/lazyAssets.js)
+  plugins: [lazyAssets({ publicDir: path.resolve(here, 'public'), cacheDir: path.resolve(here, '../.cache') })],
   resolve: {
     alias: { '@nyc': path.resolve(here, '../src') },
   },

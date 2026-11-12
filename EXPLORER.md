@@ -11,15 +11,14 @@ From the project root:
 ```sh
 npm ci
 npm --prefix client ci
-npm run assets
 npm run dev
 ```
 
 Open [the explorer](http://127.0.0.1:5219/). The development server binds to localhost, uses port 5219, and fails if that port is occupied. The initial city view may take a moment to assemble and compile shaders.
 
-The asset command is equivalent to `python3 tools/explorer-assets.py`. It downloads the release's `Content/tiles`, `Content/models`, and `Content/textures` banks from Hugging Face into `client/public`. The verified release listing contains **4,980 files totaling approximately 4.84 GB**, larger than the upstream build guide's older 3.1 GB estimate. Allow additional disk space for the source checkout, dependencies, and production build.
+**City assets load on demand.** The release's `Content/tiles`, `Content/models`, and `Content/textures` banks total **4,980 files, about 4.84 GB**, but a session only uses the tiles around the camera and the models and textures its features draw. The dev and preview servers (`client/tools/lazyAssets.js`) serve each file from `client/public` when it is present; otherwise they download that one file from the pinned Hugging Face release on its first request, check its size and SHA-256 against the release listing, store it atomically in `client/public`, and serve it. The first view of Lower Manhattan fetches about 360 MB, and each borough you visit adds its tiles. Later visits are served from disk. The release listing is cached in `.cache/`. A path outside the release returns 404.
 
-Interrupted downloads can be restarted with the same command. It reuses existing files after checking sizes and available SHA-256 checksums, retries failed files, and replaces completed files atomically. The asset directories and partial downloads inside them are excluded from Git. Internet access is needed for setup and optional case refreshes; the installed demo serves its city assets and case snapshot locally.
+To work offline, or to avoid all on-demand downloads, prefetch everything with `npm run assets` (equivalent to `python3 tools/explorer-assets.py`). It writes the same layout, so it can complete a partially filled cache. Interrupted downloads can be restarted with the same command; it reuses existing files after checking sizes and available SHA-256 checksums, retries failed files, and replaces completed files atomically. Set `VALDRADA_LAZY=0` to stop the server from downloading, so missing files return 404. The asset directories and partial downloads inside them are excluded from Git. Internet access is needed for on-demand assets, setup, and optional case refreshes.
 
 ## Explore and select
 
