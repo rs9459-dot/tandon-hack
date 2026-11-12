@@ -1,3 +1,12 @@
+# tandon-hack
+NYU Tandon hackathon project
+
+An interactive NYC building explorer built on Valdrada v0.7.1. Browse all five boroughs, select and save buildings, and inspect a sourced Flatbush case.
+
+See [EXPLORER.md](EXPLORER.md) for setup and controls. Start locally with `npm ci`, `npm --prefix client ci`, `npm run assets`, then `npm run dev`.
+
+---
+
 > **NYC Building Explorer demo:** see [EXPLORER.md](EXPLORER.md) for local setup, building selection, saved buildings, and the verified 1321 Flatbush Avenue case. This checkout extends Valdrada v0.7.1.
 
 <p align="center"><img src="docs/assets/figures/hero.jpg" alt="A simulator frame at W 125th St and Lenox Ave in Harlem, with its semantic segmentation and depth" width="100%"></p>
