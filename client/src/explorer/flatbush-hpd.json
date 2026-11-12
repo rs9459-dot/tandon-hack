@@ -1,0 +1,1303 @@
+{
+  "bin": "3120364",
+  "bbl": "3052110073",
+  "address": "1321 FLATBUSH AVENUE, BROOKLYN",
+  "retrievedAt": "2026-11-12T18:01:24.603713-05:00",
+  "source": "https://data.cityofnewyork.us/resource/wvxf-dwi5.json?%24where=bin%3D%273120364%27&%24limit=5000&%24order=violationid",
+  "dataset": "wvxf-dwi5",
+  "total": 129,
+  "open": 98,
+  "closed": 31,
+  "records": [
+    {
+      "violationid": "1457177",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1972-08-03T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE PLASTIC BOARD AT CELLAR CEILING AT CENTER.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2008-06-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457178",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1972-08-03T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR CEILING OF BATHROOM AT 3RD STY REAR APT.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2008-06-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457179",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1976-03-15T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE ERODED MORTAR JOINTS OF BRICKWORK CHIMNEY ROOF REAR NORTH EAST.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457180",
+      "class": "B",
+      "inspectiondate": "1977-09-19T00:00:00.000",
+      "approveddate": "1976-03-22T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR CEILING OF NORTH EAST ROOM 3RD STY REAR APT.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2008-06-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457181",
+      "class": "A",
+      "inspectiondate": "1977-09-19T00:00:00.000",
+      "approveddate": "1976-03-22T00:00:00.000",
+      "novdescription": "D26-12.01 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT WALLS & CEILINGS ALL ROOMS 3RD STY APT THROUGHOUT.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2008-06-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457182",
+      "class": "B",
+      "inspectiondate": "1979-08-16T00:00:00.000",
+      "approveddate": "1979-08-16T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR CLG NORTHEAST ROOM 3 STY APT 3R. , SECTION '' ''",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2008-06-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457183",
+      "class": "A",
+      "inspectiondate": "1979-08-16T00:00:00.000",
+      "approveddate": "1979-08-16T00:00:00.000",
+      "novdescription": "D26-12.01 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT CLG & WALLS ALL ROOMS 3 STY APT 3R. , SECTION '' ''",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2008-06-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457185",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-10.01, 10.05 ADM CODE FIRE EGRESS DEFECTIVE. MAKE STATIONARY THE IRON LADDER LEADING TO SCUTTLE OPENING IN ROOF 3 STY PUB HALL TO ROOF.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457186",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-10.01, 10.05 ADM CODE REMOVE ALL ENCUMBRANCES CONSISTING OF WOOD LADDER & HOUSEHOLD ITEMS 3 STY PUB HALL.",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "1457187",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "\u00a7 62, 187, 231 M/D LAW AND DEPT. RULES AND REGS. SAFEGUARD EGRESS BY PROVIDING IRON GUARD RAILS OR PARAPET WALLS 3 FT 6 IN HIGH AND EXTENDING A MINIMUM OF 4 FT 0 IN BEYOND EITHER SIDE OF BULKHEAD/SCUTTLE OPENING AT ROOF",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457188",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE LOOSE & ERODED CONCRETE COPING PARAPET WALL ROOF FRONT.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457189",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE ERODED MORTAR JOINTS PARAPET WALL ROOF FRONT.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457190",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE PROPERLY REPAIR THE BROKEN OR DEFECTIVE LOCKING DEVICE DOOR 1 STY PUB HALL TO VESTIBULE.",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "1457191",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE WEST MASONRY WALL BOILER ROOM CELLAR REAR.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457192",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-11.01, 11.03, 11.05 ADM CODE REMOVE THE ACCUMULATION OF REFUSE AND/OR RUBBISH AND MAINTAIN IN A CLEAN CONDITION THE CELLAR THRU OUT.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457193",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-19.07 ADM CODE INSTALL AND MAINTAIN SUFFICIENT LIGHT OR LIGHTS OF AT LEAST 40 WATTS INCANDESCENT OR EQUIVALENT EACH, TO LIGHT ADEQUATELY FROM SUNSET TO SUNRISE THE REAR YARD.",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "1457194",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-16.03 ADM CODE REPAIR THE BROKEN OR DEFECTIVE RAIN LEADER CAST IRON CONNECTION REAR YARD.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457195",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-21.07 ADM CODE PROVIDE A PIECE OF GARDEN HOSE 10 FEET IN LENGTH WITH FEMALE COUPLING AND A 10 QUART PAIL ON PREMISES TO TEST SPRINKLER SYSTEM.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457196",
+      "class": "B",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-21.07 ADM CODE PROVIDE 3 EXTRA SPRINKLER HEADS AND SUITABLE WRENCH FOR EMERGENCY PURPOSES AT O.S.Y. VALVE OF SPRINKLER IN ACCORDANCE WITH THE RULES AND REGULATIONS OF THIS DEPARTMENT MISING WRENCH CELLAR FRONT.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457197",
+      "class": "A",
+      "inspectiondate": "1980-12-01T00:00:00.000",
+      "approveddate": "1980-12-01T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE PROPERLY REPAIR THE BROKEN OR DEFECTIVE CELLAR STAIR ENCLOSURE AS PER SEC 190 MDL.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457198",
+      "class": "B",
+      "inspectiondate": "1980-12-08T00:00:00.000",
+      "approveddate": "1980-12-08T00:00:00.000",
+      "novdescription": "D26-10.01 ADM CODE REPLACE WITH NEW THE MISSING BALUSTERS 3 STY PUB HALL.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2008-06-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457199",
+      "class": "C",
+      "inspectiondate": "1990-08-14T00:00:00.000",
+      "approveddate": "1990-08-14T00:00:00.000",
+      "novdescription": "SECTION 27-2005, 2007 ADM CODE REMOVE THE ILLEGAL FASTENING DOUBLE CYLINDER KEY OPERATED LOCK INSTALLED ENTRANCE DOOR 3 STY APT 3. , SECTION '' ''",
+      "currentstatus": "NOV CERTIFIED LATE",
+      "currentstatusdate": "1990-10-30T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457200",
+      "class": "C",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-01-27T00:00:00.000",
+      "novdescription": "SECTION 27-2013 ADM CODE REMOVE OR COVER IN A MANNER APPROVED BY THE DEPARTMENT THE PEELING LEAD PAINT CEILING NORTH ROOM 3 STY APT 3F HALL 735 6598 ER1 0282642 , SECTION '' ''",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "1992-08-10T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457201",
+      "class": "C",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-01-27T00:00:00.000",
+      "novdescription": "SECTION 27-2013 ADM CODE REMOVE OR COVER IN A MANNER APPROVED BY THE DEPARTMENT THE PEELING LEAD PAINT SOUTH WALL NORTH ROOM 3 STY APT 3F ER1 0282642 , SECTION '' ''",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "1992-08-10T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457202",
+      "class": "C",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-01-27T00:00:00.000",
+      "novdescription": "SECTION 27-2013 ADM CODE REMOVE OR COVER IN A MANNER APPROVED BY THE DEPARTMENT THE PEELING LEAD PAINT NORTH WALL NORTH ROOM 3 STY APT 3F ER1 0282642 , SECTION '' ''",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "1992-08-10T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457203",
+      "class": "C",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-01-27T00:00:00.000",
+      "novdescription": "SECTION 27-2013 ADM CODE REMOVE OR COVER IN A MANNER APPROVED BY THE DEPARTMENT THE PEELING LEAD PAINT CEILING CENTER ROOM 3 STY APT 3F ER1 0282642 , SECTION '' ''",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "1992-08-10T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457204",
+      "class": "C",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-01-27T00:00:00.000",
+      "novdescription": "SECTION 27-2013 ADM CODE REMOVE OR COVER IN A MANNER APPROVED BY THE DEPARTMENT THE PEELING LEAD PAINT STEAM PIPE BATHROOM 3 STY APT 3F ER1 0282642 , SECTION '' ''",
+      "currentstatus": "NOV CERTIFIED LATE",
+      "currentstatusdate": "1992-04-20T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457205",
+      "class": "B",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-01-27T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE WOOD FLOOR NORTH ROOM 3 STY APT 3F , SECTION '' ''",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "1992-03-10T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457206",
+      "class": "B",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-01-27T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE PROPERLY REPAIR THE BROKEN OR DEFECTIVE ENTRANCE DOOR 3 STY APT 3F , SECTION '' ''",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "1992-03-10T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457207",
+      "class": "A",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-08-10T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE PROPERLY SECURE THE LOOSE DOOR KNOB ENTRANCEWAY 3 STY FRONT APT 3F. LOCATED AT APT 3F",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2006-07-28T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457208",
+      "class": "B",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-08-10T00:00:00.000",
+      "novdescription": "SECTION 27-2045 ADM CODE REPAIR OR REPLACE THE SMOKE DETECTOR DEFECTIVE 3 STY FRONT APT 3F HALL. LOCATED AT APT 3F",
+      "currentstatus": "NOV CERTIFIED LATE",
+      "currentstatusdate": "1993-03-16T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457209",
+      "class": "B",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-08-10T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE & 309 M/D LAW ABATE THE NUISANCE CONSISTING OF BOTTOM SASH SOUTH WINDOW COUNTER WEIGHT CENTER ROOM 3 STY FRONT APT 3F. LOCATED AT APT 3F",
+      "currentstatus": "NOV CERTIFIED LATE",
+      "currentstatusdate": "1993-03-16T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457210",
+      "class": "A",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-08-10T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE REPLACE WITH NEW THE BROKEN OR DEFECTIVE PEEPHOLE ENTRANCE DOOR 3 STY FRONT APT 3F. LOCATED AT APT 3F",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2006-07-28T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457211",
+      "class": "A",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-08-10T00:00:00.000",
+      "novdescription": "SECTION 27-2043 ADM CODE PROVIDE A LOCK AND KEY TO THE ENTRANCE DOOR OF DWELLING UNIT AND, IF A CL A MULTIPLE DWELLING, ALSO CHAIN DOOR GUARD 3 STY FRONT 3F.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2006-07-28T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "1457212",
+      "class": "B",
+      "inspectiondate": "1992-08-10T00:00:00.000",
+      "approveddate": "1992-08-10T00:00:00.000",
+      "novdescription": "SECTION 27-2005, 2007 ADM CODE ARRANGE AND MAKE SELF-CLOSING THE DOORS ENTRANCE 3 STY FRONT 3F.",
+      "currentstatus": "NOV CERTIFIED LATE",
+      "currentstatusdate": "1993-03-16T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4023351",
+      "class": "A",
+      "inspectiondate": "2001-11-23T00:00:00.000",
+      "approveddate": "2001-11-26T00:00:00.000",
+      "novdescription": "SECTION 27-2041 ADM CODE PROVIDE A PEEP HOLE IN ENTRANCE DOOR OF THE DWELLING UNIT SO LOCATED SO AS TO PERMIT A PERSON INSIDE THE DWELLING TO VIEW ANY PERSON OUTSIDE ENTRANCE DOOR ... IN THE ENTRANCE LOCATED AT APT 3F, 3rd STORY, APARTMENT AT WEST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2006-07-28T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4088521",
+      "class": "A",
+      "inspectiondate": "2002-01-28T00:00:00.000",
+      "approveddate": "2002-01-29T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE REFIT UPPER AND LOWER WINDOW SASHES , NOERT WEST ROOM LOCATED AT APT 3-F, 3rd STORY, APARTMENT AT WEST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2006-07-28T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4088522",
+      "class": "A",
+      "inspectiondate": "2002-01-28T00:00:00.000",
+      "approveddate": "2002-01-29T00:00:00.000",
+      "novdescription": "SECTION 27-2041 ADM CODE PROVIDE A PEEP HOLE IN ENTRANCE DOOR OF THE DWELLING UNIT SO LOCATED SO AS TO PERMIT A PERSON INSIDE THE DWELLING TO VIEW ANY PERSON OUTSIDE ENTRANCE DOOR .. LOCATED AT APT 3-F, 3rd STORY, APARTMENT AT WEST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2006-07-28T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4088524",
+      "class": "B",
+      "inspectiondate": "2002-01-28T00:00:00.000",
+      "approveddate": "2002-01-29T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE & 309 M/D LAW ABATE THE NUISANCE CONSISTING OF BENT REFRIGERATOR DOOR LOCATED AT APT 3-F, 3rd STORY, APARTMENT AT WEST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2002-01-30T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4088559",
+      "class": "B",
+      "inspectiondate": "2002-01-28T00:00:00.000",
+      "approveddate": "2002-01-29T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE PROPERLY REPAIR THE BROKEN OR DEFECTIVE LOCKING DEVICE , ENTRANCE DOOR LOCATED AT APT 3-F, 3rd STORY, APARTMENT AT WEST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2002-01-30T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4088579",
+      "class": "B",
+      "inspectiondate": "2002-01-28T00:00:00.000",
+      "approveddate": "2002-01-29T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE PROPERLY REPAIR THE BROKEN OR DEFECTIVE INTERCOM SYSTEM , ENTRANCE OF BLDG TO APT LOCATED AT APT 3-F, 3rd STORY, APARTMENT AT WEST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2002-01-30T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4088794",
+      "class": "B",
+      "inspectiondate": "2002-01-28T00:00:00.000",
+      "approveddate": "2002-01-29T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE THE ILLEGAL FASTENING DOUBLE CYLENDER KEY LOCK ,IRON SECURITY GATE , ENTRANCE TO BLDG , 1st STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4088812",
+      "class": "B",
+      "inspectiondate": "2002-01-28T00:00:00.000",
+      "approveddate": "2002-01-29T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR THE BROKEN OR DEFECTIVE LOCKING DEVICE ,MAILBOXES ,VESTIBULE",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4108484",
+      "class": "C",
+      "inspectiondate": "2002-02-12T00:00:00.000",
+      "approveddate": "2002-02-13T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE THE ILLEGAL FASTENING - DOUBLE CYLINDER LOCK INSTALLED ON WROUGHT IRON DOOR AT STREET ENTRANCE TO BUILDING AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4222948",
+      "class": "C",
+      "inspectiondate": "2002-05-28T00:00:00.000",
+      "approveddate": "2002-06-03T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE THE ILLEGAL FASTENING DOUBLE CYLINDER KEY OPERATED LOCK INSTALLED AT METAL DOOR TO BLDG. AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4222963",
+      "class": "B",
+      "inspectiondate": "2002-05-28T00:00:00.000",
+      "approveddate": "2002-06-03T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPLACE WITH NEW THE BROKEN OR DEFECTIVE PAINTED SPRINKLER HEADS AT PUBLIC HALL",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4343792",
+      "class": "C",
+      "inspectiondate": "2002-09-18T00:00:00.000",
+      "approveddate": "2002-09-19T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE REPAIR THE ROOF SO THAT IT WILL NOT LEAK OVER CEILING IN THE 1st ROOM FROM NORTH LOCATED AT APT 3F, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2002-09-20T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4343811",
+      "class": "B",
+      "inspectiondate": "2002-09-18T00:00:00.000",
+      "approveddate": "2002-09-19T00:00:00.000",
+      "novdescription": "SECTION 27-2005 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR CEILING IN THE 1st ROOM FROM NORTH LOCATED AT APT 3F, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2002-09-20T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4343813",
+      "class": "B",
+      "inspectiondate": "2002-09-18T00:00:00.000",
+      "approveddate": "2002-09-19T00:00:00.000",
+      "novdescription": "SECTION 27-2018 ADM CODE ABATE THE NUISANCE CONSISTING OF VERMIN MICE AND ROACHES THROUGHOUT IN THE ENTIRE APARTMENT LOCATED AT APT 3F, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2002-09-20T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4404451",
+      "class": "B",
+      "inspectiondate": "2002-11-18T00:00:00.000",
+      "approveddate": "2002-11-18T00:00:00.000",
+      "novdescription": "\u00a7 27-2040 ADM CODE PROVIDE ADEQUATE LIGHTING AT OR NEAR THE OUTSIDE OF THE FRONT ENTRANCEWAY OF THE BUILDING AND KEEP SAME BURNING FROM SUNSET EVERY DAY TO SUNRISE ON THE DAY FOLLOWING 100 WATTS REQUIRED",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4459053",
+      "class": "B",
+      "inspectiondate": "2003-01-18T00:00:00.000",
+      "approveddate": "2003-01-19T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE WOOD TREADS PULLING AWAY FROM WALL STRINGER, AT PUBLIC HALL STAIRS, 2nd STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4475638",
+      "class": "C",
+      "inspectiondate": "2003-02-04T00:00:00.000",
+      "approveddate": "2003-02-08T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE THE ILLEGAL FASTENING DOUBLE CYLINDER KEY OPERATED LOCK INSTALLED AT ENTRANCE DOORTO BUILDING AT FRONT AREAWAY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4532222",
+      "class": "C",
+      "inspectiondate": "2003-04-03T00:00:00.000",
+      "approveddate": "2003-04-04T00:00:00.000",
+      "novdescription": "SECTION 27-2031 ADM CODE PROVIDE HOT WATER AT ALL HOT WATER FIXTURES IN THE ENTIRE APARTMENT LOCATED AT APT 3-F, 3rd STORY, APARTMENT AT SOUTH",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2003-04-07T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4532237",
+      "class": "C",
+      "inspectiondate": "2003-04-03T00:00:00.000",
+      "approveddate": "2003-04-04T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE THE ILLEGAL FASTENING DOUBLE CYLINDER KEY OPERATED LOCK INSTALED AT ENTRANCE TO BUILDING METAL GATE",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4687364",
+      "class": "B",
+      "inspectiondate": "2003-08-30T00:00:00.000",
+      "approveddate": "2003-09-02T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY SECURE THE LOOSE HANDRAIL TO WALL AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4687366",
+      "class": "B",
+      "inspectiondate": "2003-08-30T00:00:00.000",
+      "approveddate": "2003-09-02T00:00:00.000",
+      "novdescription": "SECTION 27-2026 ADM CODE REPAIR THE LEAKY AND/OR DEFECTIVE FAUCETS AT SINK IN THE KITCHEN LOCATED AT APT 3-F, 3rd STORY, APARTMENT AT SOUTH",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2003-09-03T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4833546",
+      "class": "B",
+      "inspectiondate": "2004-01-22T00:00:00.000",
+      "approveddate": "2004-01-23T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPLACE WITH NEW THE MISSING SCUTTLE COVER AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4833596",
+      "class": "B",
+      "inspectiondate": "2004-01-22T00:00:00.000",
+      "approveddate": "2004-01-23T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY SECURE THE LOOSE STAIRS RAIL SOUTH WALL AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4833607",
+      "class": "B",
+      "inspectiondate": "2004-01-22T00:00:00.000",
+      "approveddate": "2004-01-23T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR THE BROKEN OR DEFECTIVE MAIL BOX DOOR AT PUBLIC HALL STAIRS, 1st STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4833614",
+      "class": "B",
+      "inspectiondate": "2004-01-22T00:00:00.000",
+      "approveddate": "2004-01-25T00:00:00.000",
+      "novdescription": "SECTION 27-2018 ADM CODE ABATE THE NUISANCE CONSISTING OF VERMIN MICE IN THE ENTIRE APARTMENT LOCATED AT APT 3FL, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2004-01-26T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4833621",
+      "class": "B",
+      "inspectiondate": "2004-01-22T00:00:00.000",
+      "approveddate": "2004-01-23T00:00:00.000",
+      "novdescription": "SECTION 27-2018 ADM CODE ABATE THE NUISANCE CONSISTING OF VERMIN ROACHES IN THE ENTIRE APARTMENT LOCATED AT APT 3FL, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2004-01-26T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4908301",
+      "class": "B",
+      "inspectiondate": "2004-04-01T00:00:00.000",
+      "approveddate": "2004-04-02T00:00:00.000",
+      "novdescription": "SECTION 27-2045 ADM CODE REPAIR OR REPLACE THE SMOKE DETECTOR ( THAT IS DEFECTIVE ) IN THE ENTIRE APARTMENT LOCATED AT APT 3F, 3rd STORY, APARTMENT AT WEST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2004-04-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "4908310",
+      "class": "C",
+      "inspectiondate": "2004-04-01T00:00:00.000",
+      "approveddate": "2004-04-02T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE THE ILLEGAL FASTENING DOUBLE CYLINDER KEY OPERATED LOCK, ON METAL SECURITY GATE AT BUILDING ENTRANCE",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4969558",
+      "class": "B",
+      "inspectiondate": "2004-05-21T00:00:00.000",
+      "approveddate": "2004-05-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR WALLS AND CEILING AT PUBLIC HALL",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4969566",
+      "class": "B",
+      "inspectiondate": "2004-05-21T00:00:00.000",
+      "approveddate": "2004-05-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPLACE WITH NEW THE MISSING SCUTTLE COVER AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "4969571",
+      "class": "B",
+      "inspectiondate": "2004-05-21T00:00:00.000",
+      "approveddate": "2004-05-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY SECURE THE LOOSE TREAD 8 AND 9 UP FROM 1sty. AT PUBLIC HALL STAIRS, 1st STORY",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2018-06-11T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "10573527",
+      "class": "I",
+      "inspectiondate": "2015-02-20T00:00:00.000",
+      "approveddate": "2015-02-20T00:00:00.000",
+      "novdescription": "SECTION27-2107 ADM CODE OWNER FAILED TO FILE A VALID REGISTRATION STATEMENT WITH THE DEPARTMENT AS REQUIRED BY ADM CODE ?27-2097 AND IS THEREFORE SUBJECT TO CIVIL PENALTIES, PROHIBITED FROM CERTIFYING VIOLATIONS, AND DENIED THE RIGHT TO RECOVER POSSESSION OF PREMISES FOR NONPAYMENT OF RENT UNTIL A VALID REGISTRATION STATEMENT IS FILED.",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2015-10-02T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "12092923",
+      "class": "I",
+      "inspectiondate": "2017-11-22T00:00:00.000",
+      "approveddate": "2017-11-22T00:00:00.000",
+      "novdescription": "\u00a727-2107 ADM CODE OWNER FAILED TO FILE A VALID REGISTRATION STATEMENT WITH THE DEPARTMENT AS REQUIRED BY ADM CODE \u00a727-2097 AND IS THEREFORE SUBJECT TO CIVIL PENALTIES, PROHIBITED FROM CERTIFYING VIOLATIONS, AND DENIED THE RIGHT TO RECOVER POSSESSION OF PREMISES FOR NONPAYMENT OF RENT UNTIL A VALID REGISTRATION STATEMENT IS FILED.",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2018-03-27T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "12425229",
+      "class": "B",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-11T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 27-2007, 27-2041.1 HMC: REPLACE OR REPAIR THE SELF-CLOSING DOORS THAT IS MISSING OR DEFECTIVE .. IN THE ENTRANCE LOCATED AT APT 3, 3rd STORY, 1st APARTMENT FROM EAST AT SOUTH",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2022-09-09T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "12425252",
+      "class": "B",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE FIRE EGRESS DEFECTIVE. MAKE STATIONARY THE IRON LADDER LEADING TO SCUTTLE OPENING IN ROOF .. AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "12425255",
+      "class": "C",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE & 309 M/D LAW ABATE THE NUISANCE CONSISTING OF NAILED SHUT SCUTTLE HATCH AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2020-10-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "12425268",
+      "class": "B",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE FIRE RETARDANT WALLS AT SCUTTLE CLOSET AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "12425273",
+      "class": "B",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE FIRE RETARDANT WALLS AT SKYLIGHT AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "12425275",
+      "class": "A",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT AT SKYLIGHT WALLS AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "12425293",
+      "class": "B",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2050 ADM CODE PROVIDE A PIECE OF GARDEN HOSE 10 FEET IN LENGTH WITH FEMALE COUPLING AND A 10 QUART PAIL ON PREMISES TO TEST SPRINKLER SYSTEM.",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2020-10-05T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "12425557",
+      "class": "B",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR FIRE RETARDANT AT CEILING IN THE VESTUBULE , 1st STORY",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2020-10-05T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "12425558",
+      "class": "A",
+      "inspectiondate": "2018-06-07T00:00:00.000",
+      "approveddate": "2018-06-12T00:00:00.000",
+      "novdescription": "\u00a7 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT AT CEILING IN THE VESTUBULE , 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2020-10-02T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "12671123",
+      "class": "I",
+      "inspectiondate": "2018-10-17T00:00:00.000",
+      "approveddate": "2018-10-17T00:00:00.000",
+      "novdescription": "\u00a727-2107 ADM CODE OWNER FAILED TO FILE A VALID REGISTRATION STATEMENT WITH THE DEPARTMENT AS REQUIRED BY ADM CODE \u00a727-2097 AND IS THEREFORE SUBJECT TO CIVIL PENALTIES, PROHIBITED FROM CERTIFYING VIOLATIONS, AND DENIED THE RIGHT TO RECOVER POSSESSION OF PREMISES FOR NONPAYMENT OF RENT UNTIL A VALID REGISTRATION STATEMENT IS FILED.",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2019-05-22T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "13387628",
+      "class": "I",
+      "inspectiondate": "2019-10-30T00:00:00.000",
+      "approveddate": "2019-10-30T00:00:00.000",
+      "novdescription": "\u00a727-2107 ADM CODE OWNER FAILED TO FILE A VALID REGISTRATION STATEMENT WITH THE DEPARTMENT AS REQUIRED BY ADM CODE \u00a727-2097 AND IS THEREFORE SUBJECT TO CIVIL PENALTIES, PROHIBITED FROM CERTIFYING VIOLATIONS, AND DENIED THE RIGHT TO RECOVER POSSESSION OF PREMISES FOR NONPAYMENT OF RENT UNTIL A VALID REGISTRATION STATEMENT IS FILED.",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2020-12-31T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "13575269",
+      "class": "C",
+      "inspectiondate": "2020-01-30T00:00:00.000",
+      "approveddate": "2020-02-04T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE ARRANGE AND MAKE SELF-CLOSING THE DOORS ... IN THE ENTRANCE LOCATED AT APT 3, 4th STORY, 1st APARTMENT FROM NORTH AT EAST",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2020-09-19T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "13575270",
+      "class": "B",
+      "inspectiondate": "2020-01-30T00:00:00.000",
+      "approveddate": "2020-02-04T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE ALL ENCUMBRANCES CONSISTING OF HOUSEHOLD ITEMS AT PUBLIC HALL, 4th STORY",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2020-10-05T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "13842728",
+      "class": "C",
+      "inspectiondate": "2020-10-01T00:00:00.000",
+      "approveddate": "2020-10-06T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 27-2007, 27-2041.1 HMC: REPLACE OR REPAIR THE SELF-CLOSING DOORS THAT IS MISSING OR DEFECTIVE .. IN THE ENTRANCE LOCATED AT APT 3, 3rd STORY, 1st APARTMENT FROM SOUTH AT WEST",
+      "currentstatus": "VIOLATION CLOSED",
+      "currentstatusdate": "2022-09-09T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "13846809",
+      "class": "B",
+      "inspectiondate": "2020-10-01T00:00:00.000",
+      "approveddate": "2020-10-06T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE FIRE RETARDANT CEILING IN THE VESTUBULE",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2022-09-09T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "13846813",
+      "class": "C",
+      "inspectiondate": "2020-10-01T00:00:00.000",
+      "approveddate": "2020-10-06T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE & 309 M/D LAW ABATE THE NUISANCE CONSISTING OF NAILED SHUT SCUTTLE HATCH AT PUBLIC HALL 3RD STORY .",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2022-09-09T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "14184088",
+      "class": "A",
+      "inspectiondate": "2021-04-08T00:00:00.000",
+      "approveddate": "2021-04-08T00:00:00.000",
+      "novdescription": "(A) \u00a7 HMC:FILE ANNUAL BEDBUG REPORT IN ACCORDANCE WITH HPD RULE AS DESCRIBED ON THE BACK OF THIS NOTICE OF VIOLATION OR AS DESCRIBED ON HPD\u001aS WEBSITE, WWW.NYC.GOV\\HPD, SEARCH BED BUGS.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2021-04-08T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "14262945",
+      "class": "A",
+      "inspectiondate": "2021-04-14T00:00:00.000",
+      "approveddate": "2021-04-18T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PAINT METAL IN ACCORDANCE WITH DEPT. REGULATION ALL LINTELS ABOVE EXTERIOR WINDOWS AT 2ND AND 3RD STORIES (6) AT WEST",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2022-09-09T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "14262946",
+      "class": "B",
+      "inspectiondate": "2021-04-14T00:00:00.000",
+      "approveddate": "2021-04-18T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPLACE WITH NEW THE BROKEN OR DEFECTIVE CORRODED BILCO DOOR AND FRAME AT SIDEWALK AT WEST",
+      "currentstatus": "FIRST NO ACCESS TO RE- INSPECT VIOLATION",
+      "currentstatusdate": "2022-09-09T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "14921746",
+      "class": "A",
+      "inspectiondate": "2022-02-24T00:00:00.000",
+      "approveddate": "2022-02-24T00:00:00.000",
+      "novdescription": "(A) \u00a7 HMC:FILE ANNUAL BEDBUG REPORT IN ACCORDANCE WITH HPD RULE AS DESCRIBED ON THE BACK OF THIS NOTICE OF VIOLATION OR AS DESCRIBED ON HPD\u001aS WEBSITE, WWW.NYC.GOV\\HPD, SEARCH BED BUGS.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2022-02-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "14921747",
+      "class": "I",
+      "inspectiondate": "2022-02-24T00:00:00.000",
+      "approveddate": "2022-02-24T00:00:00.000",
+      "novdescription": "\u00a727-2107 ADM CODE OWNER FAILED TO FILE A VALID REGISTRATION STATEMENT WITH THE DEPARTMENT AS REQUIRED BY ADM CODE \u00a727-2097 AND IS THEREFORE SUBJECT TO CIVIL PENALTIES, PROHIBITED FROM CERTIFYING VIOLATIONS, AND DENIED THE RIGHT TO RECOVER POSSESSION OF PREMISES FOR NONPAYMENT OF RENT UNTIL A VALID REGISTRATION STATEMENT IS FILED.",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2022-09-29T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "15389569",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE FIRE RETARDANT CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389572",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389573",
+      "class": "B",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPAIR THE ROOF SO THAT IT WILL NOT LEAK OVER CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389576",
+      "class": "C",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 27-2007, 27-2041.1 HMC: REPLACE OR REPAIR THE SELF-CLOSING DOORS THAT IS MISSING OR DEFECTIVE AT BUILDING ENTRANCE , 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389578",
+      "class": "C",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE & 309 M/D LAW ABATE THE NUISANCE CONSISTING OF UNCAPPED STEAM RADIATOR VALVE AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389581",
+      "class": "B",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE ALL ENCUMBRANCES CONSISTING OF HOUSEHOLD ITEMS AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389599",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 26-1103 ADMIN. CODE: POST AND MAINTAIN A PROPER NOTICE ON WALL OF THE ENTRANCE STORY IN ENGLISH AND SPANISH ON THE AVAILABILITY OF THE AGENCY\u001aS HOUSING INFORMATION GUIDE. A SAMPLE NOTICE CAN BE FOUND AT WWW.NYC.GOV/HPD. AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389600",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2046.1 HMC: POST A PROPER NOTICE OF CARBON MONOXIDE DETECTING DEVICE REQUIREMENTS, IN A FORM APPROVED BY THE COMMISSIONER, IN A COMMON AREA OF A CLASS A MULTIPLE DWELLING NEAR INSPECTION CERTIFICATE OR PROVIDE NOTICE TO TENANTS IN A PRIVATE DWELLING.",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389601",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2045 ADM CODE POST A PROPER NOTICE OF SMOKE DETECTOR REQUIREMENTS, IN A FORM APPROVED BY THE COMMISSIONER, AT OR NEAR THE MAIL BOX MISSING AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389602",
+      "class": "C",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2033 ADM CODE POST NOTICE, IN FORM APPROVED BY THE DEPARTMENT, STATING THE NAME AND LOCATION OF THE PERSON DESIGNATED BY THE OWNER TO HAVE KEY TO BUILDINGS HEATING SYSTEM MISSING AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389603",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2104 ADM CODE POST AND MAINTAIN A PROPER SIGN ON WALL OF ENTRANCE STORY SHOWING THE REGISTRATION NUMBER ASSIGNED BY THE DEPARTMENT AND THE ADDRESS OF THE BUILDING. AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389605",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 329, M/D LAW AND DEPT. RULES AND REGS. PROVIDE A COMPLETED CERTIFICATE OF INSPECTION VISITS IN A PROPER FRAME AT OR NEAR MAILBOXES, BOTTOM EDGE OF FRAME BETWEEN 48-62 INCHES ABOVE FLOOR MISSING AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389606",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2046.1 HMC: POST A PROPER NOTICE OF CARBON MONOXIDE DETECTING DEVICE REQUIREMENTS, IN A FORM APPROVED BY THE COMMISSIONER, IN A COMMON AREA OF A CLASS A MULTIPLE DWELLING NEAR INSPECTION CERTIFICATE OR PROVIDE NOTICE TO TENANTS IN A PRIVATE DWELLING.",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15389607",
+      "class": "A",
+      "inspectiondate": "2022-09-21T00:00:00.000",
+      "approveddate": "2022-09-22T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 HMC: POST, IN A FORM APPROVED BY THE COMMISSIONER, AND MAINTAIN A NOTICE IN A COMMON AREA OF THE BUILDING REGARDING THE PROCEDURES THAT SHOULD BE FOLLOWED WHEN A GAS LEAK IS SUSPECTED",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "15834055",
+      "class": "A",
+      "inspectiondate": "2023-03-22T00:00:00.000",
+      "approveddate": "2023-03-22T00:00:00.000",
+      "novdescription": "(A) \u00a7 HMC:FILE ANNUAL BEDBUG REPORT IN ACCORDANCE WITH HPD RULE AS DESCRIBED ON THE BACK OF THIS NOTICE OF VIOLATION OR AS DESCRIBED ON HPD\u001aS WEBSITE, WWW.NYC.GOV\\HPD, SEARCH BED BUGS.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2023-03-22T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "16859112",
+      "class": "A",
+      "inspectiondate": "2024-04-10T00:00:00.000",
+      "approveddate": "2024-04-10T00:00:00.000",
+      "novdescription": "(A) \u00a7 HMC:FILE ANNUAL BEDBUG REPORT IN ACCORDANCE WITH HPD RULE AS DESCRIBED ON THE BACK OF THIS NOTICE OF VIOLATION OR AS DESCRIBED ON HPD\u001aS WEBSITE, WWW.NYC.GOV\\HPD, SEARCH BED BUGS.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2024-04-10T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17161138",
+      "class": "B",
+      "inspectiondate": "2024-08-01T00:00:00.000",
+      "approveddate": "2024-08-01T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPAIR THE BROKEN OR DEFECTIVE PLASTERED SURFACES AND PAINT IN A UNIFORM COLOR AT CEILING AT PUBLIC HALL, 2nd STORY",
+      "currentstatus": "VIOLATION DISMISSED",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Close"
+    },
+    {
+      "violationid": "17190662",
+      "class": "C",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 27-2007, 27-2041.1 HMC, \u00a7238, \u00a7 309; \u00a7 107 (2) ( C) MDL AND 28 RCNY \u00a725-171: REPLACE OR REPAIR THE SELF-CLOSING DOORS THAT IS MISSING OR DEFECTIVE HINGES AT BUILDING FRONT ENTRANCE DOOR , 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190663",
+      "class": "C",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2050 HMC: PROVIDE AN ADEQUATE SUPPLY OF WATER FOR THE WET SPRINKLER AND/OR STANDPIPE SYSTEM AT ENTIRE BUILDING",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190664",
+      "class": "C",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 HMC: IMMEDIATELY PROVIDE A FIRE GUARD AS DIRECTED BY THE NYC DEPT. OF HOUSING PRESERVATION & DEVELOPMENT (HPD) AND/OR THE NYC DEPT. OF BUILDINGS (DOB) TO PROTECT AGAINST FIRE HAZARDS OBSERVED BY HPD AND/OR DOB. FIRE HAZARDS OBSERVED BY HPD HAVE RESULTED IN THE FOLLOWING ADDITIONAL HPD VIOLATION(S): 17190664 IN ORDER TO PROTECT PUBLIC SAFETY AGAINST IMMINENT FIRE HAZARDS OBSERVED, A FIRE GUARD MUST BE PROVIDED FORTHWITH FOR CONTINUOUS 24 HOUR COVERAGE, NOTWITHSTANDING THE CORRECTION AND CERTIFICATION DATES SET FORTH ABOVE (THE CORRECTION AND CERTIFICATION DATES SET FORTH ABOVE ARE APPLICABLE FOR PURPOSES OF CIVIL PENALTIES THAT MAY BE ASSESSED PURSUANT TO NYC ADMINISTRATIVE CODE \u00a7 27-2115, BUT DO NOT REFLECT THE DATE BY WHICH A FIRE GUARD MUST BE PROVIDED). A FIRE GUARD MUST BE PROVIDED IMMEDIATELY DUE TO THE EXIGENCY OF THE DANGEROUS FIRE HAZARD CONDITIONS OBSERVED. THE VIOLATION REQUIRING A FIRE GUARD TO BE PROVIDED WILL REMAIN OPEN UNTIL SUCH TIME AS THE FIRE HAZARDS RESULTING IN THE HPD VIOLATION(S) REFERENCED ABOVE AND/OR THE FIRE HAZARDS RESULTING IN RELATED DOB VIOLATION(S) HAVE BEEN DISMISSED.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2024-08-15T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190665",
+      "class": "B",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE FIRE RETARDANT PLASTER AT CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190666",
+      "class": "B",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPAIR THE ROOF SO THAT IT WILL NOT LEAK OVER THE CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190667",
+      "class": "A",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT THE CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190668",
+      "class": "B",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE FIRE RETARDANT PLASTER AT EAST WALL AT SCUTTLE CLOSET AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190669",
+      "class": "C",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE & 309 M/D LAW ABATE THE NUISANCE CONSISTING OF UNCAPPED RADIATOR VALVE AT PUBLIC HALL, 1st STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17190670",
+      "class": "C",
+      "inspectiondate": "2024-08-13T00:00:00.000",
+      "approveddate": "2024-08-14T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2006, 2037 HMC: PROPERLY REPAIR AND ABATE UNSAFE ELECTRIC WIRING CONDITION CONSISTING OF EXPOSED ELECTRIC WIRES AT EAST WALL AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOT COMPLIED WITH",
+      "currentstatusdate": "2026-04-24T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17487078",
+      "class": "I",
+      "inspectiondate": "2024-11-29T00:00:00.000",
+      "approveddate": "2024-11-29T00:00:00.000",
+      "novdescription": "\u00a727-2107 ADM CODE OWNER FAILED TO FILE A VALID REGISTRATION STATEMENT WITH THE DEPARTMENT AS REQUIRED BY ADM CODE \u00a727-2097 AND IS THEREFORE SUBJECT TO CIVIL PENALTIES, PROHIBITED FROM CERTIFYING VIOLATIONS, AND DENIED THE RIGHT TO RECOVER POSSESSION OF PREMISES FOR NONPAYMENT OF RENT UNTIL A VALID REGISTRATION STATEMENT IS FILED.",
+      "currentstatus": "INFO NOV SENT OUT",
+      "currentstatusdate": "2024-11-29T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "17986189",
+      "class": "A",
+      "inspectiondate": "2025-06-09T00:00:00.000",
+      "approveddate": "2025-06-09T00:00:00.000",
+      "novdescription": "(A) \u00a7 HMC:FILE ANNUAL BEDBUG REPORT IN ACCORDANCE WITH HPD RULE AS DESCRIBED ON THE BACK OF THIS NOTICE OF VIOLATION OR AS DESCRIBED ON HPD\u001aS WEBSITE, WWW.NYC.GOV\\HPD, SEARCH BED BUGS.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2025-06-09T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18418182",
+      "class": "I",
+      "inspectiondate": "2025-11-20T00:00:00.000",
+      "approveddate": "2025-11-20T00:00:00.000",
+      "novdescription": "\u00a727-2107 ADM CODE OWNER FAILED TO FILE A VALID REGISTRATION STATEMENT WITH THE DEPARTMENT AS REQUIRED BY ADM CODE \u00a727-2097 AND IS THEREFORE SUBJECT TO CIVIL PENALTIES, PROHIBITED FROM CERTIFYING VIOLATIONS, AND DENIED THE RIGHT TO RECOVER POSSESSION OF PREMISES FOR NONPAYMENT OF RENT UNTIL A VALID REGISTRATION STATEMENT IS FILED.",
+      "currentstatus": "INFO NOV SENT OUT",
+      "currentstatusdate": "2025-11-20T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18688475",
+      "class": "B",
+      "inspectiondate": "2026-03-05T00:00:00.000",
+      "approveddate": "2026-03-10T00:00:00.000",
+      "novdescription": "\u00a7 27-2045(B)(1)(A) HMC, \u00a7 12-01, \u00a7 12-03 RCNY REPAIR, REPLACE OR PROVIDE AN APPROVED AND OPERATIONAL SMOKE DETECTING DEVICE, INSTALLED IN ACCORDANCE WITH DEPARTMENT OF BUILDINGS RULES AND REGULATIONS MISSING IN THE ENTIRE APARTMENT LOCATED AT APT 2R, 2nd STORY, 1st APARTMENT FROM NORTH AT EAST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-03-11T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18688476",
+      "class": "B",
+      "inspectiondate": "2026-03-05T00:00:00.000",
+      "approveddate": "2026-03-10T00:00:00.000",
+      "novdescription": "\u00a7 27-2045(B)(1)(B) HMC, \u00a7 12-06, \u00a7 12-07, \u00a7 12-09 RCNY REPAIR, REPLACE OR PROVIDE AN APPROVED AND OPERATIONAL CARBON MONOXIDE DETECTING DEVICE, INSTALLED IN ACCORDANCE WITH APPLICABLE LAW AND RULES MISSING IN THE ENTIRE APARTMENT LOCATED AT APT 2R, 2nd STORY, 1st APARTMENT FROM NORTH AT EAST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-03-11T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18700524",
+      "class": "C",
+      "inspectiondate": "2026-03-05T00:00:00.000",
+      "approveddate": "2026-03-10T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 27-2007, 27-2041.1 HMC, \u00a7238, \u00a7 309; \u00a7 107 (2) ( C) MDL AND 28 RCNY \u00a725-171: REPLACE OR REPAIR THE SELF-CLOSING DOORS THAT IS MISSING OR DEFECTIVE HINGES IN THE ENTRANCE LOCATED AT APT 2R, 2nd STORY, 1st APARTMENT FROM NORTH AT EAST",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-03-11T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18807708",
+      "class": "C",
+      "inspectiondate": "2026-04-20T00:00:00.000",
+      "approveddate": "2026-04-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 27-2007, 27-2041.1 HMC, \u00a7238, \u00a7 309; \u00a7 107 (2) ( C) MDL AND 28 RCNY \u00a725-171: REPLACE OR REPAIR THE SELF-CLOSING DOORS THAT IS MISSING OR DEFECTIVE DOOR. IN THE ENTRANCE LOCATED AT APT 3, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-04-27T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18807726",
+      "class": "B",
+      "inspectiondate": "2026-04-20T00:00:00.000",
+      "approveddate": "2026-04-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2007 ADM CODE REMOVE ALL ENCUMBRANCES CONSISTING OF BAGS AND OTHER HOUSEHOLD ITEMS AT SCUTTLE LADDER , 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-04-27T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18814603",
+      "class": "C",
+      "inspectiondate": "2026-04-20T00:00:00.000",
+      "approveddate": "2026-04-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2050 HMC: PROVIDE AN ADEQUATE SUPPLY OF WATER FOR THE WET SPRINKLER AND/OR STANDPIPE SYSTEM AT ENTIRE BUILDING",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-04-27T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18814611",
+      "class": "B",
+      "inspectiondate": "2026-04-20T00:00:00.000",
+      "approveddate": "2026-04-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE REPAIR THE ROOF SO THAT IT WILL NOT LEAK AT CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-04-27T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18814619",
+      "class": "B",
+      "inspectiondate": "2026-04-20T00:00:00.000",
+      "approveddate": "2026-04-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005 ADM CODE PROPERLY REPAIR WITH SIMILAR MATERIAL THE BROKEN OR DEFECTIVE FIRE RETARDANT MATERIAL AT CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-04-27T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18814622",
+      "class": "A",
+      "inspectiondate": "2026-04-20T00:00:00.000",
+      "approveddate": "2026-04-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2013 ADM CODE PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT THE CEILING AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-04-27T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18814630",
+      "class": "B",
+      "inspectiondate": "2026-04-20T00:00:00.000",
+      "approveddate": "2026-04-24T00:00:00.000",
+      "novdescription": "\u00a7 27-2005, 2006, 2037 HMC: PROPERLY REPAIR AND ABATE UNSAFE ELECTRIC WIRING CONDITION CONSISTING OF EXPOSED WIRING AT EAST WALL AT PUBLIC HALL, 3rd STORY",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-04-27T00:00:00.000",
+      "violationstatus": "Open"
+    },
+    {
+      "violationid": "18871064",
+      "class": "A",
+      "inspectiondate": "2026-05-04T00:00:00.000",
+      "approveddate": "2026-05-04T00:00:00.000",
+      "novdescription": "(A) \u00a7 HMC:FILE ANNUAL BEDBUG REPORT IN ACCORDANCE WITH HPD RULE AS DESCRIBED ON THE BACK OF THIS NOTICE OF VIOLATION OR AS DESCRIBED ON HPD\u001aS WEBSITE, WWW.NYC.GOV\\HPD, SEARCH BED BUGS.",
+      "currentstatus": "NOV SENT OUT",
+      "currentstatusdate": "2026-05-04T00:00:00.000",
+      "violationstatus": "Open"
+    }
+  ]
+}

@@ -21,6 +21,37 @@ const FETCH_CONC = 5;
 const LOD16 = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lod16') === '1';
 // ==== /R1B
 
+async function fetchChecked(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+  return response;
+}
+
+// Reject HTML error pages, truncated banks and invalid section ranges before allocating scene resources.
+function checkedTileHeader(buf) {
+  if (buf.byteLength < 8) throw new Error('Truncated tile');
+  const view = new DataView(buf);
+  if (view.getUint32(0, true) !== 0x43544c31) throw new Error('Invalid tile magic');
+  const length = view.getUint32(4, true);
+  if (length > buf.byteLength - 8) throw new Error('Truncated tile header');
+  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, length)));
+  const base = Math.ceil((8 + length) / 4) * 4;
+  if (!Array.isArray(header.origin) || header.origin.length !== 2 || !header.origin.every(Number.isFinite) ||
+      !Array.isArray(header.sections)) throw new Error('Invalid tile header');
+  const widths = { Float32Array: 4, Uint8Array: 1, Uint32Array: 4, Int16Array: 2, Uint16Array: 2 };
+  const names = new Set();
+  for (const section of header.sections) {
+    const width = widths[section.type];
+    if (!width || names.has(section.name) || !Number.isSafeInteger(section.offset) || section.offset < 0 ||
+        !Number.isSafeInteger(section.length) || section.length < 0 || (base + section.offset) % width ||
+        section.bytes !== section.length * width || base + section.offset + section.bytes > buf.byteLength) {
+      throw new Error(`Invalid tile section: ${section.name}`);
+    }
+    names.add(section.name);
+  }
+  return { header, base };
+}
+
 export class Streamer {
   constructor(scene, ctx) {
     this.scene = scene;
@@ -30,6 +61,7 @@ export class Streamer {
     this.manifest = null;
     this.tiles = new Map();   // key -> {state: 'loading'|'ready', data}
     this.macros = new Map();  // key -> {state, mesh}
+    this.failures = new Map(); // near:<key> / far:<key> -> {kind, key, message}; explicit retry in explorer mode
     this.fetching = 0;
     this.queue = [];          // pending near assemblies (arraybufs)
     this.hold = null;         // FP26 film hold: 'grow' loads and never unloads, 'freeze' neither loads nor unloads
@@ -48,8 +80,12 @@ export class Streamer {
     // ?tiles=tiles_dev or ?tiles=http://127.0.0.1:5310/tiles_dev — test a dev compile without touching the live set
     if (typeof location !== 'undefined') base = new URLSearchParams(location.search).get('tiles') || base;
     this.base = base;
-    this.manifest = await (await fetch(`${base}/manifest.json`)).json();
-    this.bridges = await (await fetch(`${base}/bridges.json`)).json();
+    const manifest = await (await fetchChecked(`${base}/manifest.json`)).json();
+    if (!manifest || !manifest.tiles || !manifest.macros || typeof manifest.tiles !== 'object' || typeof manifest.macros !== 'object') {
+      throw new Error('Invalid city tile manifest');
+    }
+    this.bridges = await (await fetchChecked(`${base}/bridges.json`)).json();
+    this.manifest = manifest;
     setBridgeTowers(this.bridges);   // (BKB: no pier decks at the river towers)
     if (HA_P1) { try { await haAnchorBridges(this.bridges); } catch (e) { console.warn('[terrain p1] bridges', e); } }   // P1 TERRAIN: the Manhattan ends
     // ==== R1A cells (client/src/cells/, docs/specs/cell-package.md): ?cells=1 draws the baked cells from their packages
@@ -138,7 +174,7 @@ export class Streamer {
       if (!this.manifest.tiles[key]) continue;
       const rec = this.tiles.get(key);
       if (!rec) { if (!frz) { want.push({ key, d }); outstanding++; } }
-      else if (rec.state !== 'ready') outstanding++;
+      else if (rec.state !== 'ready' && rec.state !== 'failed') outstanding++;
     }
     this.outstanding = outstanding;
     want.sort((a, b) => a.d - b.d);
@@ -148,16 +184,26 @@ export class Streamer {
     }
     // assembly budget: one tile per frame (PF25: held while boot waits for the landmarks module)
     if (this.queue.length && !this.holdAssembly) {
-      const { key, buf } = this.queue.shift();
-      this._assemble(key, buf);
+      const { key, buf, record } = this.queue.shift();
+      this._assemble(key, buf, record);
     }
     // unload
     for (const [key, t] of this.tiles) {
       const [tx, tz] = key.split('_').map(Number);
       const cx = tx * TILE + TILE / 2, cz = tz * TILE + TILE / 2;
+      if (this.ctx.explorer && !keep && Math.hypot(cx - px, cz - pz) > UNLOAD_R + TILE * 0.7 && t.state !== 'ready') {
+        // A borough jump also discards obsolete fetch/assembly work, not just visible tiles.
+        t.abort?.abort();
+        this.tiles.delete(key);
+        this.queue = this.queue.filter(entry => entry.record !== t);
+        this.failures.delete(`near:${key}`);
+        continue;
+      }
       if (!keep && Math.hypot(cx - px, cz - pz) > UNLOAD_R + TILE * 0.7 && t.state === 'ready') {
         t.data.dispose(this.scene, this.ctx.instancer);
-        for (const fn of this.listeners.remove) fn(key, t.data);
+        for (const fn of this.listeners.remove) {
+          try { fn(key, t.data); } catch (error) { console.error('tile removal listener', key, error); }
+        }
         this.terrains.delete(key);
         this.surfaces.delete(key);
         this.surfInfos.delete(key);
@@ -176,6 +222,17 @@ export class Streamer {
     }
     // ==== /R1B
     // ---- macros (all, nearest first, budget 1 concurrent)
+    if (this.ctx.explorer && !keep) {
+      for (const [key, record] of this.macros) {
+        const [mx, mz] = key.split('_').map(Number);
+        if (Math.hypot(mx * MACRO + MACRO / 2 - px, mz * MACRO + MACRO / 2 - pz) > MACRO_R + MACRO) {
+          record.abort?.abort();
+          this._disposeMacro(record);
+          this.macros.delete(key);
+          this.failures.delete(`far:${key}`);
+        }
+      }
+    }
     let macroLoading = 0;
     for (const m of this.macros.values()) if (m.state === 'loading') macroLoading++;
     if (macroLoading < 2 && !frz) {
@@ -211,7 +268,7 @@ export class Streamer {
     tex.needsUpdate = true;
   }
   idle() {
-    if (!this.manifest || this.fetching || this.queue.length || (this.outstanding ?? 1) !== 0) return false;
+    if (!this.manifest || this.failures.size || this.fetching || this.queue.length || (this.outstanding ?? 1) !== 0) return false;
     if (this.cells && !this.cells.ready()) return false;   // ==== R1A cells: the packages of the ready tiles are in
     if (this.hold === 'freeze') return true;
     if (this.lod16) return this.lod16.idle();   // ==== R1B lod16: the persistent tier and the wanted chunks, not the macros
@@ -222,47 +279,99 @@ export class Streamer {
     }
     return true;
   }
+  _fail(kind, key, error) {
+    if (this.ctx.explorer) this.failures.set(`${kind}:${key}`, { kind, key, message: error.message || String(error) });
+  }
+  retryFailures() {
+    for (const { kind, key } of this.failures.values()) {
+      const records = kind === 'near' ? this.tiles : this.macros;
+      if (records.get(key)?.state === 'failed') records.delete(key);
+    }
+    this.failures.clear();
+  }
+  _disposeMacro(record) {
+    for (const mesh of [record.mesh, record.cMesh]) {
+      if (!mesh) continue;
+      this.macroGroup.remove(mesh);
+      mesh.geometry?.dispose();
+    }
+    if (record.tMesh) this._terrPool?.free(record.tMesh.handle);
+    record.mesh = record.cMesh = record.tMesh = null;
+  }
   async _fetchTile(key) {
     this.fetching++;
-    this.tiles.set(key, { state: 'loading' });
+    const record = { state: 'loading', abort: new AbortController() };
+    this.tiles.set(key, record);
     try {
-      const r = await fetch(`${this.base}/${this.manifest.tiles[key].f}`);
-      const buf = await r.arrayBuffer();
-      this.queue.push({ key, buf });
-    } catch (e) { console.warn('tile fetch', key, e); this.tiles.delete(key); }
-    this.fetching--;
+      const response = await fetchChecked(`${this.base}/${this.manifest.tiles[key].f}`, { signal: record.abort.signal });
+      const buf = await response.arrayBuffer();
+      if (this.tiles.get(key) !== record) return;
+      const { header, base } = checkedTileHeader(buf);
+      const sections = new Map(header.sections.map(section => [section.name, section]));
+      const buildings = sections.get('bldg'), points = sections.get('bldgXZ'), terrain = sections.get('terrain');
+      if (buildings?.type !== 'Uint8Array' || buildings.length % 44 || points?.type !== 'Float32Array' || points.length % 2 ||
+          terrain?.type !== 'Float32Array' || !Number.isInteger(header.res) || header.res < 1 ||
+          terrain.length !== (header.res + 1) ** 2) throw new Error('Invalid near tile geometry');
+      const view = new DataView(buf);
+      for (let i = 0; i < buildings.length; i += 44) {
+        const offset = base + buildings.offset + i;
+        const start = view.getUint32(offset, true), length = view.getUint16(offset + 4, true);
+        if (length < 3 || start + length > points.length / 2) throw new Error('Invalid building footprint range');
+      }
+      record.state = 'queued';
+      this.queue.push({ key, buf, record });
+    } catch (error) {
+      if (this.tiles.get(key) !== record) return;
+      console.warn('tile fetch', key, error);
+      if (this.ctx.explorer) { record.state = 'failed'; this._fail('near', key, error); }
+      else this.tiles.delete(key);
+    } finally { this.fetching--; }
   }
-  async _assemble(key, buf) {
+  async _assemble(key, buf, record = this.tiles.get(key)) {
+    if (!record || this.tiles.get(key) !== record) return;
+    record.state = 'assembling';
+    let data = null;
     try {
-      const data = await assembleTile(key, buf, this.ctx);
-      const rec = this.tiles.get(key);
-      if (!rec) { data.dispose(this.scene, this.ctx.instancer); return; } // unloaded while queued
-      if (this.cells) { try { this.cells.onTile(key, data); } catch (e) { console.warn('[cells] tile', key, e); } }   // ==== R1A cells
+      data = await assembleTile(key, buf, this.ctx);
+      if (this.tiles.get(key) !== record) { data.dispose(this.scene, this.ctx.instancer); return; }
+      if (this.cells) { try { this.cells.onTile(key, data); } catch (error) { console.warn('[cells] tile', key, error); } }
       this.scene.add(data.group);
-      rec.state = 'ready';
-      rec.data = data;
+      record.state = 'ready';
+      record.data = data;
       this._maskVer++;
       this.terrains.set(key, data.terrain);
       if (data.surfaceY) this.surfaces.set(key, data.surfaceY);
       if (data.surfaceInfo) this.surfInfos.set(key, data.surfaceInfo);
       if (data.roadAt) this.roadAts.set(key, data.roadAt);
-      for (const fn of this.listeners.add) fn(key, data);
-    } catch (e) { console.error('assemble', key, e); this.tiles.delete(key); }
+      // A consumer's UI error must not orphan an already assembled tile or trigger a duplicate assembly.
+      for (const fn of this.listeners.add) {
+        try { fn(key, data); } catch (error) { console.error('tile listener', key, error); }
+      }
+    } catch (error) {
+      console.error('assemble', key, error);
+      data?.dispose(this.scene, this.ctx.instancer);
+      if (this.tiles.get(key) !== record) return;
+      this.terrains.delete(key); this.surfaces.delete(key); this.surfInfos.delete(key); this.roadAts.delete(key);
+      if (this.ctx.explorer) { record.state = 'failed'; this._fail('near', key, error); }
+      else this.tiles.delete(key);
+    }
   }
   async _fetchMacro(key) {
-    this.macros.set(key, { state: 'loading' });
+    const record = { state: 'loading', abort: new AbortController(), mesh: null, cMesh: null, tMesh: null };
+    this.macros.set(key, record);
     try {
-      const r = await fetch(`${this.base}/${this.manifest.macros[key].f}`);
+      const r = await fetchChecked(`${this.base}/${this.manifest.macros[key].f}`, { signal: record.abort.signal });
       const buf = await r.arrayBuffer();
-      const dv = new DataView(buf);
-      const hLen = dv.getUint32(4, true);
-      const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hLen)));
-      const base = 8 + hLen + ((4 - ((8 + hLen) % 4)) % 4);
+      if (this.macros.get(key) !== record) return;
+      const { header, base } = checkedTileHeader(buf);
       let pos = null, col = null, terr = null;
       for (const s of header.sections) {
         if (s.name === 'pos') pos = new Int16Array(buf, base + s.offset, s.length);
         if (s.name === 'col') col = new Uint8Array(buf, base + s.offset, s.length);
         if (s.name === 'terr') terr = new Float32Array(buf, base + s.offset, s.length);
+      }
+      if (!pos || !col || pos.length % 9 || col.length !== (pos.length / 3) * 4 || (terr && terr.length !== 33 * 33)) {
+        throw new Error('Invalid far tile geometry');
       }
       // LF39 (LOTFIX, world/lotfix39.js; `?lf39=0` none): the far LoD boxes of the buildings our footprint export lacks
       // (53 W 53rd St on the skyline from Central Park), in the compiler's own format, before the crowns are rebuilt
@@ -274,6 +383,7 @@ export class Streamer {
           pos = p2; col = c2;
         }
       } catch (e) { console.warn('[lf39] macro', e); }
+      if (this.macros.get(key) !== record) return; // navigation may have canceled this tile during the overlay fetch
       // five boroughs (P1 terrain): the far boxes and ground on the same relief as the near tiles (heightAuthority's far grid;
       // per vertex, so a wall's foot and head lift alike and every base meets the ground)
       if (HA_P1 && pos && haFarRelief(0, 0) !== null) {
@@ -283,10 +393,11 @@ export class Streamer {
         if (terr) { const n = 33, t2 = new Float32Array(terr.length); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) t2[j * n + i] = terr[j * n + i] + haFarRelief(ox + (i / 32) * MACRO, oz + (j / 32) * MACRO); terr = t2; }
       }
       const g = new THREE.BufferGeometry();
+      const mesh = new THREE.Mesh(g, this.ctx.farMat);
+      record.mesh = mesh; // track allocations immediately so failures can release partial work
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
       if (FW14) g.setAttribute('uv', new THREE.BufferAttribute(fw14Uv(pos, header.origin), 2));   // FW14 (world/materials.js): the far window grid
-      const mesh = new THREE.Mesh(g, this.ctx.farMat);
       mesh.position.set(header.origin[0], 0, header.origin[1]);
       g.computeBoundingSphere();
       this.macroGroup.add(mesh);
@@ -307,6 +418,7 @@ export class Streamer {
           cg.setAttribute('color', new THREE.BufferAttribute(cr.col, 4, true));
           cg.computeBoundingSphere();
           cMesh = new THREE.Mesh(cg, this.ctx.farMat);
+          record.cMesh = cMesh;
           cMesh.name = 'macroCrowns_' + key;
           cMesh.position.set(header.origin[0], 0, header.origin[1]);
           this.macroGroup.add(cMesh);
@@ -340,10 +452,16 @@ export class Streamer {
             attrs: { position: 3, normal: 3, matId: 1 }, capVerts: 262144, castShadow: false, receiveShadow: true, name: 'farTerrain',
           });
         }
-        tMesh = { handle: this._terrPool.alloc(tg) };
-        tg.dispose();
+        try { tMesh = record.tMesh = { handle: this._terrPool.alloc(tg) }; }
+        finally { tg.dispose(); }
       }
-      this.macros.set(key, { state: 'ready', mesh, tMesh, cMesh });
-    } catch (e) { console.warn('macro fetch', key, e); this.macros.set(key, { state: 'ready', mesh: null }); }
+      Object.assign(record, { state: 'ready', mesh, tMesh, cMesh });
+    } catch (error) {
+      this._disposeMacro(record);
+      if (this.macros.get(key) !== record) return;
+      console.warn('macro fetch', key, error);
+      record.state = this.ctx.explorer ? 'failed' : 'ready';
+      this._fail('far', key, error);
+    }
   }
 }

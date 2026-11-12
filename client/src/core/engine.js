@@ -1332,7 +1332,16 @@ class DepthNear {
       renderer.setRenderTarget(this.ra); this.qa.render(renderer);
       this.qb.material.uniforms.tSrc.value = this.ra.texture; this.qb.material.uniforms.uSize.value.set(this.ra.width, this.ra.height);
       renderer.setRenderTarget(this.rb); this.qb.render(renderer);
-      renderer.readRenderTargetPixels(this.rb, 0, 0, this.rb.width, this.rb.height, this.buf);
+      // The async exposure/light-probe readback can leave a pack buffer bound while awaiting its fence.
+      // This synchronous TypedArray read requires no pack buffer; preserve the async reader's binding.
+      const gl = renderer.getContext();
+      const packBuffer = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+      try {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        renderer.readRenderTargetPixels(this.rb, 0, 0, this.rb.width, this.rb.height, this.buf);
+      } finally {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, packBuffer);
+      }
     } catch (e) { renderer.setRenderTarget(rt0); this._reset(); return; }
     renderer.setRenderTarget(rt0);
     let d = 1;

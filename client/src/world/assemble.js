@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { parseTile, buildingsOf, roadsOf, furnitureOf, holesOf } from './tiledata.js';   // CY12: holesOf
+import { buildingRecord } from '../explorer/records.js';
 import { COLLIDERS } from '../city/colliders.js';
 import { KIND_MAP, TREE_ARCH, SG13, SG13_ARM, TV25, treePoolFor } from '../city/furnitureKit.js';   // TC13: shared canopy envelope, SG13: signal geometry contract, TV25: species-form tree pools
 import { FURN, STYLE, BF } from '../shared/geo.js';
@@ -1883,6 +1884,7 @@ export async function assembleTile(key, arrayBuf, ctx) {
   const buf = new GeoBuf();
   const landmarkBuilds = [];
   const heroRecs = [];
+  const selectableBuildings = [];
   // TW (towers lane, city/tk/, world/towerKit.js): every tower over TOWER_H with the tiers its walls were extruded as (the
   // rings, heights and blind masks), so the tower kit rebuilds the walls on the same massing and the same v datum
   // The walls the kit replaces are drawn under their own hide slot, TW_BID + the building's index (a tile holds under 1,400
@@ -2412,6 +2414,8 @@ export async function assembleTile(key, arrayBuf, ctx) {
     if (P1T && b.haLift !== undefined && !b.landmarkId) y0 = haBuildingFloor(ring, y0, p1GroundTop, p1PavedTop);
     if (b.m64o !== undefined) { const gy = m64Y.get(b.m64o); if (gy !== undefined) y0 = gy; else m64Y.set(b.m64o, y0); }
     b.baseY = y0;                                          // decals / hero recs / roof all read this
+    // Include every surviving footprint, including landmarks and small buildings that have no hero facade.
+    if (ctx.explorer) selectableBuildings.push(buildingRecord(key, b, ring, holes));
     const topY = y0 + b.height;
     const fndY = Math.min(y0, Math.max(minT - 1.0, y0 - (P1T ? 25 : 6)));   // P1: an exposed base on a slope can be 10 m
 
@@ -3670,6 +3674,7 @@ export async function assembleTile(key, arrayBuf, ctx) {
     facadeMat: facMat,
     hideTex: facMat.userData.hideTex || null,
     bldgs: heroRecs,
+    selectableBuildings,
     towers: towerRecs,   // TW
     roads: roadsOut,
     nodes: nodesOut,

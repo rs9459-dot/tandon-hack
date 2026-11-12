@@ -1,7 +1,8 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" type="image/svg+xml" href="/explorer-icon.svg" />
 <title>Valdrada — NYC</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
@@ -27,6 +28,7 @@
   #bar { width: 320px; height: 3px; background: rgba(255,255,255,0.12); margin-top: 18px; border-radius: 2px; overflow: hidden; }
   #bar div { height: 100%; width: 0%; background: linear-gradient(90deg, #4aa8e0, #7dd4ff); transition: width 0.25s; }
 </style>
+<link rel="stylesheet" href="/src/explorer/explorer.css" />
 </head>
 <body>
 <div id="app"></div>
@@ -40,6 +42,6 @@
   <div id="credits">Data: NYC Open Data and © OpenStreetMap contributors (ODbL). Vehicles and pedestrians: CARLA (CC BY 4.0). Full credits in ACKNOWLEDGEMENTS.md.</div>
 </div>
 <div id="loading"><h1>Valdrada</h1><p>photorealistic urban digital twin, loading manhattan</p><div id="bar"><div></div></div></div>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/entry.js"></script>
 </body>
 </html>

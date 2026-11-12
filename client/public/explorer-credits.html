@@ -1,0 +1,242 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NYC Building Explorer — credits</title><style>body{max-width:900px;margin:50px auto;padding:0 24px;background:#10282d;color:#edf4f3;font:15px/1.7 system-ui}a{color:#c1ed89}pre{white-space:pre-wrap;font:inherit}h1{font-size:32px}</style><h1>Data & asset credits</h1><p>NYC Building Explorer extends Valdrada v0.7.1 by Mehmet Kerem Turkcan. Explorer additions: building selection, local saves, and a curated HPD case. City geometry and downloaded assets retain their upstream licenses.</p><p><a href="/">Return to explorer</a> · <a href="https://github.com/mkturkcan/valdrada/tree/v0.7.1">Upstream source</a> · <a href="https://data.cityofnewyork.us/Housing-Development/Housing-Maintenance-Code-Violations/wvxf-dwi5">HPD violation records</a></p><h2>ACKNOWLEDGEMENTS.md</h2><pre># Acknowledgements and attributions
+
+Valdrada is compiled almost entirely from public records and openly licensed assets. This file lists every
+external source contained in the repository, the compiled city or the release builds, with the attribution each
+licence requires. [LICENSING.md](LICENSING.md) gives the licence of each part of the project, and
+[client/DATA_SOURCES.md](client/DATA_SOURCES.md) records, field by field, what each dataset contributes.
+
+## City data
+
+**City of New York, NYC Open Data** (NYC Open Data terms of use):
+
+- Building Footprints (`5zhs-2jue`)
+- PLUTO (`64uk-42ks`)
+- DOB NOW: Safety – Facades Compliance Filings (`xubg-57si`)
+- Street Centerline, CSCL (`inkn-q76z`)
+- 2015 Street Tree Census (`uvpi-gqnh`)
+- NYCDEP Citywide Hydrants (`5bgh-vtsn`)
+- Parks Properties (`enfh-gkve`)
+- Borough Boundaries (`gthc-hcne`)
+- Bus Stop Shelters (`t4f2-8md7`)
+- LinkNYC Kiosks (`s4kf-3yrf`)
+- DOT Bicycle Parking (`592z-n7dk`)
+- Bus Lanes – Local Streets (`ycrg-ses3`)
+- Planimetric Database: Sidewalk (`52n9-sdep`), Roadbed (`i36f-5ih7`), Median (`ees7-4ufv`), Parking Lot (`7cgt-uhhz`), Public Plazas
+  (`ue2e-9jm2`) and Open Space, Parks (`y6ja-fw4f`) and Other (`b7j8-z8a7`)
+- drinking-water tank inspection records (building identification numbers only)
+- the DoITT NYC 3D Building Model (CityGML LOD2, 2014)
+
+**New York State, data.ny.gov.**
+
+- MTA Subway Entrances and Exits, 2024 (`i9wp-a4ja`)
+- NYSERDA Statewide Distributed Solar Projects (locations, module counts)
+
+**OpenStreetMap contributors.** The project uses `building:colour` tags, gap-fill building footprints, the Columbia
+University campus micro-map and elevated-rail alignments. © OpenStreetMap contributors, available under the Open
+Database Licence (ODbL 1.0), &lt;https://www.openstreetmap.org/copyright&gt;. Data derived from OpenStreetMap is contained
+in the compiled tiles and in `client/public/data/`, and is available under the ODbL 1.0. The attribution must
+accompany any distribution of the compiled city or imagery rendered from it.
+
+**U.S. Geological Survey.** 3DEP elevation (via AWS Terrain Tiles) for park relief. Public domain.
+
+**Rooftop inventories.**
+
+- M. L. Treglia et al., green-roof footprints for New York City, The Nature Conservancy (2016).
+- A. Wu and F. Biljecki, *Roofpedia: automatic mapping of green and solar roofs for an open roofscape registry and
+  evaluation of urban sustainability*, Landscape and Urban Planning 214 (2021),
+  &lt;https://github.com/ualsg/Roofpedia&gt;.
+
+**Federal Highway Administration.** Pavement-arrow outlines (MUTCD 2009, Figure 3B-24) and the Standard Alphabets
+for Traffic Control Devices (Series C) glyph outlines, extracted from the official PDFs. Public domain.
+
+## 3D models and animation
+
+- **CARLA Simulator** (&lt;https://carla.org&gt;), assets under **CC BY 4.0**.
+  - `client/public/models/carla/`: vehicles and about 180 street, construction and trash props, converted
+    from CARLA 0.9.15.
+  - `client/public/models/fleet24/`: 16 vehicle models, converted from CARLA 0.10.0.
+  - `client/public/models/peds24/`: 25 pedestrian bodies in 37 outfit variants, converted from CARLA 0.10.0.
+
+  NYC-specific edits: taxi and police liveries, New York licence plates, a plain white box-truck body, removed CARLA
+  lettering and recalibrated skin tones. *Vehicle and pedestrian models: CARLA Simulator (carla.org), CC BY 4.0.*
+
+  The pedestrian bank contains components created with Epic Games&#x27; MetaHuman. Those components are subject to Epic&#x27;s
+  MetaHuman licence in addition to CC BY 4.0, which does not allow using them to build or enhance a database or to
+  train or test AI models.
+  See the MetaHuman notice in [LICENSING.md](LICENSING.md) and the server option `--pedestrians procedural`.
+- **Microsoft Rocketbox Avatar Library** (&lt;https://github.com/microsoft/Microsoft-Rocketbox&gt;), **MIT licence**, Copyright
+  (c) 2020 Microsoft. M. Gonzalez-Franco et al., *The Rocketbox Library and the Utility of Freely Available Rigged
+  Avatars*, Frontiers in Virtual Reality 1, 2020, doi:10.3389/frvir.2020.561558.
+  - `client/public/models/peds24/rb27/`: 49 pedestrian bodies (45 adults, 4 children), re-bound to the pedestrian
+    skeleton; the licence text travels with them in `rb27/NOTICE.md`.
+- **Alma Mater photogrammetry scan** by M. K. Turkcan (&lt;https://doi.org/10.5281/zenodo.10312053&gt;), **CC BY 4.0**:
+  `client/public/models/landmarks/alma_mater.glb`, the statue on the Low Library steps (Daniel Chester French,
+  1903), cut to the bronze, its throne and the stone die and simplified by `tools/assets/alma_mater.mjs`.
+- **&quot;Statue Of Liberty Bronze Model&quot;** by jerryfisher (Sketchfab, obtained via Objaverse 1.0), **CC BY 4.0**, a
+  photogrammetry scan of a 19th-century bronze model of the statue: `client/public/models/landmarks/liberty_statue_l0.glb`
+  to `_l3.glb`, scaled and fitted to the Historic American Engineering Record&#x27;s drawings (HAER NY-138, 44.93 m from the
+  statue&#x27;s base to the flame), the scan&#x27;s base removed, retextured and decimated by `tools/assets/liberty_bake.py` and
+  `tools/assets/liberty_statue.mjs`; the changes are listed in `NOTICE_liberty.md` beside the models.
+- **100STYLE** locomotion dataset: I. Mason, S. Starke and T. Komura, *Real-Time Style Modelling of Human Locomotion
+  via Feature-Wise Transformations and Local Motion Phases*, 2022, Zenodo record 8127870. **CC BY 4.0.** Sixteen
+  styles (walk and idle) and four further walks are retargeted onto the pedestrian skeleton
+  (`peds24/clips_gen2.bin`).
+- **Bag and backpack models** (Sketchfab, obtained via Objaverse 1.0), each **CC BY 4.0**:
+  - &quot;Retreat Herschel bag&quot; by alban
+  - &quot;Kanken backpack&quot; by Modelified (recoloured)
+  - &quot;Sling Bag&quot; by Hydro3D Solution
+  - &quot;Feuerwear Shoulder Bag Walter UK&quot; by Feuerwear
+  - &quot;Worn leather handbag&quot; by Lassi Kaukonen
+
+## Textures, skies and fonts
+
+- **Poly Haven** (&lt;https://polyhaven.com&gt;), **CC0 1.0**:
+  - PBR sets: `asphalt_02`, `dirty_concrete`, `leafy_grass`, `concrete_pavement_03`, `red_bricks_04`,
+    `brown_brick_02`, `white_bricks`, `sandstone_blocks_04`, `plastered_wall_05`, `stone_wall_03`, `sandstone_blocks_08`,
+    `concrete_floor_worn_001` (the Columbia campus stone), `asphalt_pit_lane`, `aerial_asphalt_01`, `gravel_floor_02`
+    (the ground&#x27;s asphalt and crushed stone)
+  - eight 4K sky HDRIs
+- **ambientCG** (&lt;https://ambientcg.com&gt;), **CC0 1.0**: Asphalt025C, Asphalt031, Concrete031, Concrete037, Concrete048,
+  Grass004, PavingStones128, Bricks090.
+- **Inter** by Rasmus Andersson, **SIL Open Font License 1.1** (`client/public/fonts/OFL.txt`).
+- **Google Fonts** display families on the Times Square boards and shop signs, twenty families, each under the **SIL Open
+  Font License 1.1**; `client/public/fonts/ta31/FONTS.txt` lists them with their copyright holders, and each
+  family&#x27;s licence text is beside its files.
+- The colour-grade LUTs in `client/public/luts/` and the storefront signage are generated in this repository.
+
+## Software
+
+| Component | Licence | Use |
+|---|---|---|
+| three.js 0.185 | MIT | renderer (bundled) |
+| postprocessing 6.39 | Zlib | post-processing passes (bundled) |
+| n8ao 2.0 | ISC | ambient occlusion (bundled) |
+| ez-tree 1.1 (Dan Greenheck) | MIT | parametric trees (bundled) |
+| earcut 3.2 | ISC | polygon triangulation (bundled, compiler) |
+| meshoptimizer decoder | MIT | mesh decompression (bundled) |
+| Basis Universal transcoder | Apache-2.0 | KTX2 texture transcoding (bundled) |
+| Electron 44 (Chromium, Node.js) | MIT; Chromium licences in `LICENSES.chromium.html` | simulation server runtime (release builds) |
+| Vite 8, pngjs | MIT | build and tooling |
+| @electron/packager | BSD-2-Clause | release packaging |
+| Playwright, puppeteer-core | Apache-2.0 | headless render harnesses (tooling only) |
+| ffmpeg-static | GPL-3.0-or-later | video tooling only; not bundled or distributed |
+| Turbo colour map, polynomial fit (Anton Mikhailov, Google) | Apache-2.0 | depth visualisation in `tools/figures/` |
+
+Design references, both MIT-licensed: BuildingGeneratorThreeJS by achrefelouafi for the precipitation and
+wet-surface model and the window air-conditioner kit, and Threejs-Awesome-Graphics-Agent-Skills for the
+precipitation-surface conventions.
+
+## Reference imagery
+
+During development, Google Street View panoramas and web photographs of New York buildings were viewed as visual
+references for comparison renders. They are not contained in this repository, the compiled city or any release. No
+such image has been used as a texture, as a source of geometry or as training data.
+
+## Earlier work and the name
+
+This project was published as BoundlessNYC up to version 0.3.0 and was renamed Valdrada in version 0.3.1, to avoid
+confusion with the earlier Boundless project, which is a separate work. Valdrada is developed and maintained by
+Mehmet Kerem Turkcan and acknowledges that earlier work:
+M. K. Turkcan, Y. Li, C. Zang, J. Ghaderi, G. Zussman and Z. Kostic. *Boundless: Generating photorealistic
+synthetic data for object detection in urban streetscapes.* arXiv:2409.03022, 2024.
+&lt;https://arxiv.org/abs/2409.03022&gt;
+
+To cite Valdrada itself, use [CITATION.cff](CITATION.cff).
+</pre><h2>LICENSING.md</h2><pre># Licensing
+
+Valdrada combines original code, original documentation, data compiled from public records and third-party
+assets. Each part carries its own licence. In short: code is MIT, documentation and original media are CC BY 4.0, the
+compiled city is ODbL 1.0 because it contains OpenStreetMap data, and third-party assets keep their licences. The
+photoreal pedestrians additionally fall under Epic Games&#x27; MetaHuman terms (see the notice below).
+
+| Part | Location | Licence |
+|---|---|---|
+| Source code | everything in this repository unless listed below | [MIT](LICENSE) |
+| Documentation, figures and other original media | `docs/`, the READMEs, `docs/assets/figures/`, `client/public/luts/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Compiled city: tiles, derived data and the sky-occlusion bake | dataset `Content/tiles/`, `Content/data/`, `Content/textures/cityao.*`; `client/public/data/` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Data modules with OpenStreetMap-derived positions and outlines | the files under `client/src/` whose header carries the ODbL notice (`city/cpLandData.js`, `cpFloraData.js`, `cpReliefData.js`, `cpLandmarks.js`, `cpLandmarksKit.js`, `cpBethesdaKit.js`, `w125eData.js`, `w125wData.js`, `hptSignData.js`, `hptSignSouth.js`, `hptShoreData.js`, `bryantParkData.js`, `world/vg37Data.js`) | ODbL 1.0 for the data they hold; the code around it is MIT |
+| Vehicle and prop models | dataset `Content/models/carla/`, the CARLA-derived models in `Content/models/fleet24/` | CC BY 4.0, CARLA Simulator |
+| Vehicle bodies from Sketchfab | dataset `Content/models/fleet24/taxinv200.glb`, `boxtruck26_vh36.glb` | CC BY 4.0, memoov and mekanismo ([ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)) |
+| Original models: the NYC buses, service and delivery vehicles, the street trees, the Blender tree sets | dataset `Content/models/fleet24/` (`mtalfs`, `mtalfsa`, `mtalfsal`, `mtaxd40`, `mtaxd60`, `nypd`, `uspsllv`, `uspsngdv`, `dsny`, `schoolbus`, `stepvan`, `cargovan`, `boxtruck26`, `foodtruck`, `icecream`), `Content/models/trees36/`, `Content/models/bxtrees/`, `Blender/bxtrees/`, `Blender/bxtrees2/` | CC BY 4.0, M. K. Turkcan; the leaf and bark textures in them are CC0 1.0 |
+| Bethesda Fountain figures | dataset `Content/models/cp33/bethesda/` | `angel.glb` CC BY 4.0, &quot;Engel&quot; by noe-3d.at; `cherub.glb` CC0 1.0, &quot;Putto auf Fisch&quot; by noe-3d.at |
+| Central Park boulders | dataset `Content/models/cp33/rocks/` | CC0 1.0, Poly Haven scans |
+| Pedestrian models | dataset `Content/models/peds24/`, the rowboat passengers baked from them in `Content/models/cp33/lakeside/people/` | CC BY 4.0, CARLA Simulator, **and Epic Games&#x27; MetaHuman terms** |
+| Pedestrian models, Rocketbox set | dataset `Content/models/peds24/rb27/` | MIT, Microsoft Rocketbox Avatar Library (`rb27/NOTICE.md`) |
+| Pedestrian motion clips | dataset `Content/models/peds24/clips_*.bin` | CC BY 4.0, 100STYLE |
+| Bag and backpack models | baked into `Content/models/peds24/` | CC BY 4.0, individual authors ([ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)) |
+| Textures and sky HDRIs | dataset `Content/textures/` (except `cityao.*`), `Blender/bxwin/` | CC0 1.0, Poly Haven and ambientCG |
+| Alma Mater statue model | dataset `Content/models/landmarks/alma_mater.glb` | CC BY 4.0, M. K. Turkcan, photogrammetry scan ([doi:10.5281/zenodo.10312053](https://doi.org/10.5281/zenodo.10312053)) |
+| Inter typeface and the Times Square display typefaces | `client/public/fonts/`, the display families in `client/public/fonts/ta31/` (listed with their copyright holders in `FONTS.txt`, each licence beside its files) | SIL Open Font License 1.1 |
+| Sign typefaces of 125th Street and Hunters Point | `client/public/fonts/ar33/` (listed with their copyright holders in `FONTS.txt`, each licence beside its files) | SIL Open Font License 1.1; Apache License 2.0 for Roboto Slab and Yellowtail |
+| Libraries bundled in the built client | dataset `Content/assets/` | three.js MIT, postprocessing Zlib, n8ao ISC, ez-tree MIT, meshoptimizer MIT, Basis Universal Apache-2.0 |
+| Electron and Chromium runtime | release builds | MIT (`LICENSE.electron.txt`) and the Chromium licences (`LICENSES.chromium.html`) |
+
+## The compiled city
+
+The tiles combine NYC Open Data and New York State open data with data from OpenStreetMap: building colours,
+footprints the city file lacks, the Columbia campus map and the elevated-rail alignments. The data modules listed in the
+table carry further OpenStreetMap data (Central Park, 125th Street, Hunters Point, Bryant Park, hedges and beds) into
+the client. A database derived from
+OpenStreetMap must be shared under the Open Database License, so the compiled city is released under ODbL 1.0.
+Redistributions and derived databases must carry the notice &quot;© OpenStreetMap contributors&quot; and remain under the
+ODbL.
+
+Images, videos and labels rendered from the compiled city are Produced Works under the ODbL. You may license them as
+you choose, provided they carry the attribution &quot;© OpenStreetMap contributors&quot;. Where vehicles or pedestrians appear,
+they must also carry &quot;CARLA Simulator (carla.org), CC BY 4.0&quot;. The MetaHuman notice below still applies to the
+photoreal pedestrians.
+
+## MetaHuman notice
+
+The photoreal pedestrians are converted from the CARLA 0.10.0 walkers, which CARLA distributes under CC BY 4.0. Their
+asset names indicate components created with Epic Games&#x27; MetaHuman. All 25 bodies have material instances with an
+`_MH` suffix (128 of 249 material slots) and use MetaHuman-style eye materials (`MI_EyeRefractive`,
+`MI_EyeOcclusion`). Which meshes and textures derive from MetaHuman cannot be established from the assets, so the
+whole pedestrian bank is flagged:
+
+- `Content/models/peds24/manifest.json` carries `&quot;metahuman&quot;: true` in its `license` block;
+- `Content/models/peds24/NOTICE.md` repeats this notice next to the assets.
+
+MetaHuman-derived components are subject to Epic&#x27;s MetaHuman licence (&lt;https://www.metahuman.com/license&gt;), which
+operates through the Unreal Engine EULA, in addition to CC BY 4.0. On artificial intelligence the licence states:
+
+&gt; You can use MetaHuman characters and animation in workflows that incorporate artificial intelligence technology.
+&gt; However, you may not use MetaHuman characters or animation curves to build or enhance any database or train or test
+&gt; artificial intelligence, machine learning, deep learning, neural networks, or similar technologies (as further
+&gt; detailed in the Unreal Engine EULA). This includes the use of rendered output from MetaHuman digital characters and
+&gt; animation curves, if created to replicate the functionality of MetaHuman.
+
+The Unreal Engine EULA gives the full terms. Read Epic&#x27;s current terms before relying on this notice.
+
+In practice:
+
+- **Exploring, rendering and publishing images or video, and workflows that incorporate AI technology.** The
+  photoreal pedestrians may be used, with the attributions above.
+- **Building or enhancing a dataset, and training or testing a model.** This covers the simulator&#x27;s main uses:
+  recording labelled frames, and training or evaluating perception, prediction or driving models on such frames or in
+  closed loop. Do not use the MetaHuman-derived assets for these unless Epic&#x27;s terms permit your use. Start the
+  simulation server with `--pedestrians procedural`: it replaces the bank with the built-in procedural pedestrians,
+  which use no third-party assets and are MIT-licensed like the rest of the code, and it exposes one walker blueprint,
+  `walker.pedestrian.procedural`. In the browser client, the URL parameter `?crowd=0` does the same.
+</pre><h2>LICENSE</h2><pre>MIT License
+
+Copyright (c) 2026 Mehmet Kerem Turkcan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></html>

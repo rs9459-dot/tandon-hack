@@ -5,6 +5,15 @@
   "description": "Valdrada: shared dependencies of the client (client/), the building generator (src/) and the render tools (tools/)",
   "license": "MIT",
   "type": "module",
+  "scripts": {
+    "dev": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix client test",
+    "test:explorer": "node client/tools/tests/explorer.mjs",
+    "assets": "python3 tools/explorer-assets.py",
+    "refresh:case": "python3 tools/explorer-case.py",
+    "test:browser": "node tools/explorer-browser.mjs"
+  },
   "dependencies": {
     "n8ao": "^2.0.1",
     "playwright": "^1.62.1",

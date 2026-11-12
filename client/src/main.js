@@ -27,6 +27,7 @@ const cityLamps = new CityLamps();
 if (typeof window !== 'undefined') window.__LAMPS = cityLamps;
 
 const Q = new URLSearchParams(location.search);
+const BUILDING_EXPLORER = Q.get('explorer') === '1';
 const engine = new Engine(document.getElementById('app'));
 // SHIP-MN (bakes): `?bakenap=<ms>` draws a frame every <ms> while the page has tiles to assemble, so the main thread goes to
 // the new Manhattan's tile assembly rather than to frames nobody sees (the bake's export and its settle draw as before)
@@ -53,7 +54,7 @@ const instancer = new Instancer(engine.scene);
 instancer.attach(engine); // shadow-pass hooks for the culled caster sets
 // phase-2 prop companions (bikes at racks, trash bags, work zones): the
 // claim/release hook must install BEFORE tiles start claiming furniture
-import('./city/props.js').then((m) => m.placeProps(instancer)).catch((e) => console.warn('prop companions unavailable', e));
+if (!BUILDING_EXPLORER) import('./city/props.js').then((m) => m.placeProps(instancer)).catch((e) => console.warn('prop companions unavailable', e));
 
 // landmarks loaded dynamically (optional module; must not break boot). A plain dynamic import, so the production build
 // bundles it: the old import(new URL(...).href) form was copied as a raw, unbundled asset whose bare 'three' import no
@@ -80,7 +81,7 @@ const towerKit = TW_ON ? new TowerKit(engine.scene) : null;   // TW: towers over
 window.__TW = () => (towerKit ? towerKit.report() : null);   // TW
 window.__TW_KIT = towerKit;   // TW: the cell baker's handle (cells/bakeLib.js dressRegion)
 const streamer = new Streamer(engine.scene, {
-  facadeMat, groundMat, farMat, instancer, signalReg,
+  facadeMat, groundMat, farMat, instancer, signalReg, explorer: BUILDING_EXPLORER,
   makeFacadeMat: dresser || towerKit ? makeTileFacadeMaterial : null,   // TW: the tower kit hides walls through the same mask
   landmarks: (key, ctx) => {
     const r = landmarkFn(key, ctx);
@@ -120,7 +121,7 @@ streamer.onTile(
 
 // ---------- camera control: fly (debug/shots) or player
 let controller = null;
-const spawnName = Q.get('spawn') || 'columbia';
+const spawnName = Q.get('spawn') || (BUILDING_EXPLORER ? 'wallst' : 'columbia');
 const spawn = SPAWNS[spawnName] || SPAWNS.columbia;
 let px = Number(Q.get('x') ?? spawn[0]);
 let pz = Number(Q.get('z') ?? spawn[1]);
@@ -477,10 +478,14 @@ async function boot() {
             continue;
           }
           const n0 = R.info.programs.length;
-          await compileSafe(R, engine.scene, engine.camera, 120000);   // SPACE r2: three's own poll throws on a material disposed mid-pass
+          await compileSafe(R, engine.scene, engine.camera, BUILDING_EXPLORER ? 8000 : 120000);   // SPACE r2: three's own poll throws on a material disposed mid-pass
           passes++;
           const made = R.info.programs.length - n0;
           if (bootLoopUp && !loopAt) loopAt = performance.now();
+          // The map can open with its first ready blocks. Requiring >4 tiles kept sparse
+          // views behind the loading screen until the simulator's 30-second timeout.
+          if (BUILDING_EXPLORER && bootLoopUp &&
+              ((streamer.stats.near > 0 && streamer.outstanding === 0) || performance.now() - loopAt > 8000)) break;
           if (bootLoopUp && ((made <= 0 && streamer.tiles.size > 4 && streamer.outstanding === 0) || performance.now() - loopAt > 30000)) break;
           await new Promise((r) => setTimeout(r, 1000));   // a pass walks every material: leave the main thread to the city
         }
@@ -523,12 +528,12 @@ async function boot() {
   } catch (e) { console.warn('the Statue of Liberty unavailable', e); }
   // EL14: elevated rail (J/M/Z over Broadway, Myrtle Av el, the IRT 125th St viaduct) — data/elevated.json from
   // tools/pipeline/elevated.mjs; ?el14=0 leaves it out
-  try {
+  if (Q.get('el14') !== '0') try {
     const { buildElevated } = await import('./city/elevatedKit.js');
     await buildElevated(engine.scene);
   } catch (e) { console.warn('elevated rail unavailable', e); }
   // Columbia campus detail kit (steps/walls/monuments/lamps; data from compiler)
-  try {
+  if (!BUILDING_EXPLORER) try {
     const { buildCampus } = await import('./city/campus.js');
     buildCampus(engine.scene);
   } catch (e) { console.warn('campus unavailable', e); }
@@ -639,7 +644,10 @@ async function boot() {
     try { const { createReplay } = await import('./game/control.js'); window.__PLAYREPLAY = createReplay({ engine, streamer, traffic, peds }); }
     catch (e) { console.warn('take replay unavailable', e); }
   }
-  if (isApi) {
+  if (BUILDING_EXPLORER) {
+    const { createExplorer } = await import('./explorer/explorer.js');
+    controller = createExplorer({ engine, streamer });
+  } else if (isApi) {
     controller = new ApiCam();           // src/api/bridge.js sets its pose and streaming centre
   } else if (isRecord && Q.has('playrun')) {
     // CONTROL: the play controller on the recorder's fixed step (?record=1&playrun=walk|drive): scripted runs and the
@@ -676,7 +684,7 @@ async function boot() {
 
   // SPACE r2: the light showcase has its own keys (game/showcase.js); the page's debug keys (time, teleports, help, rain,
   // photo mode, deep link, auto tour, the graphics editor) stay off there
-  const SHOWCASE = Q.has('showcase');
+  const SHOWCASE = Q.has('showcase') || BUILDING_EXPLORER;
   if (!SHOWCASE) addEventListener('keydown', (e) => {
     if (e.code === 'KeyT') { const m = sky.cycle(); flash(m.toUpperCase()); }
     const spawns = Object.values(SPAWNS);
@@ -768,7 +776,7 @@ async function boot() {
   import('./city/props.js').then((m) => m.upgradeProps(instancer)).catch((e) => console.warn('props unavailable', e));
   import('./city/trees.js').then((m) => m.upgradeTrees(instancer)).catch((e) => console.warn('trees unavailable', e));
 
-  const audio = initAudio();
+  const audio = BUILDING_EXPLORER ? { update() {} } : initAudio();
   // ---- scenario config (?scenario=url): reproducible runs for data generation
   // JSON: { time, gfx: {...GFX}, seed, cars, hdri, rain }
   if (Q.has('scenario')) {
@@ -836,12 +844,12 @@ async function boot() {
     controller.pitch = -0.42;
   };
   // named storefronts (src/city/namedShops.js): real shops modelled on their real frontages (W 120th & Amsterdam)
-  try {
+  if (!BUILDING_EXPLORER) try {
     const { initNamedShops } = await import('./city/namedShops.js');
     window.__NAMED_SHOPS = initNamedShops({ scene: engine.scene, streamer, instancer });
   } catch (e) { console.warn('named shops unavailable', e); }
   // ground-truth export (window.__GT: boxes JSON + ?gt=seg instance masks)
-  try {
+  if (!BUILDING_EXPLORER || Q.has('gt')) try {
     const { initGT } = await import('./world/gt.js');
     const gt = initGT(engine, { traffic, peds, scene: engine.scene, facadeMat, groundMat, farMat, instancer });
     window.__gtRefs = { traffic, peds };
@@ -851,7 +859,7 @@ async function boot() {
   // PERCEPTION OUTPUT — semantic / instance / depth / AMODAL ground truth.
   // window.__PERC (docs/notes/perception.md); ?seg=<mode> renders it on screen.
   // Inert unless a mode is entered: normal rendering is untouched.
-  try {
+  if (!BUILDING_EXPLORER || Q.has('seg')) try {
     const { initPerception } = await import('./perception/segRender.js');
     const perc = initPerception(engine, {
       scene: engine.scene, streamer, instancer, dresser, heroes, traffic, peds, sky,
@@ -1700,4 +1708,7 @@ function flash(text) {
   clearTimeout(flash.t);
   flash.t = setTimeout(() => (hud.msg.style.opacity = 0), 1600);
 }
-boot();
+boot().catch(error => {
+  console.error('City startup failed', error);
+  window.dispatchEvent(new CustomEvent('city-boot-error', { detail: error.message }));
+});
