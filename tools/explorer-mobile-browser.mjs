@@ -98,9 +98,9 @@ try {
     });
     assert.ok(rects.search.bottom <= rects.boroughs.top + 1, JSON.stringify(rects));
     assert.ok(rects.scrollWidth <= rects.width);
-    assert.equal(await page.locator('.panel').isVisible(), false);
-    await page.locator('#toggle-panel').click(); assert.equal(await page.locator('.panel').isVisible(), true);
-    await page.locator('#toggle-panel').click(); assert.equal(await page.locator('.panel').isVisible(), false);
+    assert.equal(await page.locator('#sheet-body').evaluate(el => el.inert), true);
+    await page.locator('#sheet-toggle').click(); assert.equal(await page.locator('#sheet-body').evaluate(el => el.inert), false);
+    await page.locator('#sheet-toggle').click(); assert.equal(await page.locator('#sheet-body').evaluate(el => el.inert), true);
   });
   await check('address search connects the exact model and official record BIN', async () => {
     await search(fixtures.get('1000001').label); await matched('1000001');
@@ -123,13 +123,13 @@ try {
   });
   await check('two-finger gesture never changes the selected building', async () => {
     const before = await page.evaluate(() => window.__BUILDING_EXPLORER.selected.id);
-    if (await page.locator('.panel').isVisible()) await page.locator('#toggle-panel').click();
+    if (await page.locator('#sheet-toggle').getAttribute('aria-expanded') === 'true') await page.locator('#sheet-toggle').click();
     const cdp = await context.newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 130, y: 400, id: 1 }, { x: 220, y: 400, id: 2 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await cdp.detach(); await sleep(100);
     assert.equal(await page.evaluate(() => window.__BUILDING_EXPLORER.selected?.id), before);
-    await page.locator('#toggle-panel').click();
+    await page.locator('#sheet-toggle').click();
   });
   await check('watching and the local report draft remain usable on a phone', async () => {
     await page.locator('#save-building').click(); assert.equal(await page.locator('#go-saved').isEnabled(), true);
@@ -141,7 +141,7 @@ try {
   await check('320px phone supports search and a reachable details toggle', async () => {
     await page.setViewportSize({ width: 320, height: 568 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.locator('#toggle-panel').click(); await page.locator('#toggle-panel').click();
+    await page.locator('#sheet-toggle').click(); await page.locator('#sheet-toggle').click();
     await search(fixtures.get('1000001').label); await matched('1000001');
     await page.screenshot({ path: path.join(output, 'small-phone.png') });
     assert.equal(await page.locator('.panel').evaluate(el => el.scrollTop), 0, 'New address should reveal its details from the top');

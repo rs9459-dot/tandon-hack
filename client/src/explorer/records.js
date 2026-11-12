@@ -41,7 +41,9 @@ export function parseSavedBuilding(raw) {
   } catch { return null; }
 }
 
+// Fingers jitter more than a mouse; a press that ever overlapped a second pointer is a pinch, not a tap.
+export const tapSlop = pointerType => pointerType === 'touch' ? 10 : 5;
 export function isClick(start, end) {
-  return !!start && start.button === 0 && end.button === 0 && !start.dragged &&
-    Math.hypot(start.x - end.clientX, start.y - end.clientY) <= 5;
+  return !!start && start.button === 0 && end.button === 0 && !start.dragged && !start.multi &&
+    Math.hypot(start.x - end.clientX, start.y - end.clientY) <= tapSlop(start.pointerType);
 }

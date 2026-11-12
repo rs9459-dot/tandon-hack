@@ -11,15 +11,14 @@ From the project root:
 ```sh
 npm ci
 npm --prefix client ci
-npm run assets
 npm run dev
 ```
 
 Open [the explorer](http://127.0.0.1:5219/). The development server binds to localhost, uses port 5219, and fails if that port is occupied. Nearby city tiles stream in as the map opens.
 
-The asset command is equivalent to `python3 tools/explorer-assets.py`. It downloads only the release's `Content/tiles` bank from Hugging Face into `client/public`; the lightweight viewer does not need models or textures. To install the original simulator's complete asset banks, run `python3 tools/explorer-assets.py --full`. The full release contains **4,980 files totaling approximately 4.84 GB**. Allow additional disk space for dependencies and the production build.
+The Vite dev and preview servers download missing city assets on demand from the pinned Hugging Face release. Downloads are verified against the release listing's size and available SHA-256 hash, then cached in `client/public`. First visits need internet access; subsequent requests reuse the local cache. The lightweight viewer only requests tiles. The original simulator can also request models and textures. The complete release has **4,980 files totaling approximately 4.84 GB**, but the initial view does not require downloading it all.
 
-Interrupted downloads can be restarted with the same command. It reuses existing files after checking sizes and available SHA-256 checksums, retries failed files, and replaces completed files atomically. The asset directories and partial downloads inside them are excluded from Git. Internet access is needed for setup and optional case refreshes; the installed demo serves its city assets and case snapshot locally.
+For offline exploration, prefetch all tiles with `npm run assets` (equivalent to `python3 tools/explorer-assets.py`). Use `python3 tools/explorer-assets.py --full` to also prefetch the simulator's models and textures. Both commands can complete a partially filled cache and verify reused files. Set `VALDRADA_LAZY=0` to disable server downloads so missing files return 404. Asset banks and partial downloads are excluded from Git. Plain static production hosting has no download middleware: package the required assets or serve the build with Vite preview for local use.
 
 ## Explore and select
 

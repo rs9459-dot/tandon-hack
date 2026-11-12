@@ -3,7 +3,7 @@ NYU Tandon hackathon project
 
 An interactive NYC building explorer built on Valdrada v0.7.1. Browse all five boroughs, select and save buildings, and inspect a sourced Flatbush case.
 
-See [EXPLORER.md](EXPLORER.md) for setup and controls. Start locally with `npm ci`, `npm --prefix client ci`, `npm run assets`, then `npm run dev`.
+See [EXPLORER.md](EXPLORER.md) for setup and controls. Start locally with `npm ci`, `npm --prefix client ci`, then `npm run dev`; city assets are downloaded on demand as you explore (`npm run assets` prefetches tiles for offline use; `python3 tools/explorer-assets.py --full` also downloads simulator models and textures).
 
 ---
 

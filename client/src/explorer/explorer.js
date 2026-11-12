@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BuildingPicker, pickingGeometry } from './picking.js';
-import { DATASET_VERSION, STORAGE_KEY, parseSavedBuilding, isClick } from './records.js';
+import { DATASET_VERSION, STORAGE_KEY, parseSavedBuilding, isClick, tapSlop } from './records.js';
 import { FLATBUSH_CASE, caseForBuilding } from './cases.js';
 import hpd from './flatbush-hpd.json';
 import { project, tileId } from '../shared/geo.js';
@@ -35,7 +35,9 @@ const template = `
   </header>
   <div id="address-search" class="address-search"></div>
   <nav class="place-nav" aria-label="Explore a borough"></nav>
-  <aside class="panel" aria-label="Building information">
+  <aside class="panel" aria-label="Building information" data-expanded="false">
+    <button class="sheet-handle" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-body"><span class="sheet-grip" aria-hidden="true"></span><span id="sheet-title">Explore NYC</span><span class="sheet-hint" id="sheet-hint">Tap a building</span></button>
+    <div id="sheet-body">
     <div id="intro" class="panel-section">
       <div class="eyebrow">Know what is happening nearby</div><h1>Your building.<br>Your neighbors.</h1>
       <p>A simpler city map focused on structural warning signs: façade conditions, vacate orders, stop-work orders, and construction next door.</p>
@@ -101,11 +103,14 @@ const template = `
       <div class="watch-card"><b>Safety warnings stay free.</b><p>Watchlist saved locally. Live alerts are not active.</p><button id="preview-alert" class="wide">Preview a sample alert</button>
         <div id="sample-alert" hidden role="status"><span class="eyebrow">Sample only · fictional event</span><p>A new stop-work order was recorded near your watched building. Review the source record and affected property.</p><p>This demonstrates a future alert. No new order was detected and no notification was sent.</p></div>
       </div><button id="remove-saved" class="text-button">Stop watching / remove saved building</button></section>
+    </div>
   </aside>
   <div class="map-caption"><b id="place-caption">Lower Manhattan</b><span>Simple city view / five boroughs</span></div>
+  <div class="dock">
   <div class="map-tools"><button id="reset-view">↺ Reset view</button><button id="toggle-guide" aria-expanded="true">Controls</button><button id="toggle-panel" aria-expanded="false">Building details</button><label class="quality-control">Graphics <select id="quality-select" aria-label="Graphics quality"><option value="low">Low GPU</option><option value="balanced">Balanced</option></select></label><a href="/?view=records">Records only</a></div>
   <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><span id="status-text">Loading buildings…</span><button id="retry-assets" hidden>Retry</button></div>
   <div class="attribution"><span id="controls-guide">Drag to orbit · Right-drag to pan · Scroll to zoom · Esc to clear<br></span><a href="https://github.com/mkturkcan/valdrada" target="_blank" rel="noopener noreferrer">Valdrada</a> · NYC Open Data · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><br><a href="/explorer-credits.html" target="_blank" rel="noopener noreferrer">Data & asset credits</a> · <a href="/?mode=simulation">Original simulator</a></div>
+  </div>
   <button id="case-pin" aria-label="Open 1321 Flatbush Avenue flagged profile">D · Red flag · 1321 Flatbush Ave</button>
 `;
 
@@ -114,8 +119,23 @@ export function createExplorer({ engine, streamer }) {
   document.body.append(root);
   const $ = id => root.querySelector(`#${id}`);
   const canvas = engine.renderer.domElement;
-  canvas.setAttribute('aria-label', 'Interactive 3D NYC map. Drag to orbit, right-drag to pan, scroll to zoom, click a building to inspect.');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  canvas.setAttribute('aria-label', coarse
+    ? 'Interactive 3D NYC map. Drag to orbit, pinch to zoom, two-finger drag to pan, tap a building to inspect.'
+    : 'Interactive 3D NYC map. Drag to orbit, right-drag to pan, scroll to zoom, click a building to inspect.');
   canvas.tabIndex = 0;
+  if (coarse) {
+    $('controls-guide').firstChild.textContent = 'Drag to orbit · Pinch to zoom · Two-finger drag to pan · Tap a building';
+    root.querySelector('.steps li:nth-child(2)').textContent = 'Tap a nearby building.';
+  } else $('sheet-hint').textContent = 'Click a building';
+  // Under 720px the panel is a bottom sheet; collapsed, its contents leave the tab order.
+  const panel = root.querySelector('.panel');
+  const idleHint = $('sheet-hint').textContent;
+  function setSheet(expanded) {
+    root.dataset.panelExpanded = String(expanded);
+    if (!expanded) panel.scrollTop = 0;
+  }
+  $('sheet-toggle').onclick = () => setSheet(root.dataset.panelExpanded !== 'true');
   const camera = engine.camera;
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = .12;
@@ -218,9 +238,12 @@ export function createExplorer({ engine, streamer }) {
     $('structural-profile').hidden = false;
     root.dataset.hasSelection = String(!!record);
     if (record) root.dataset.panelExpanded = 'true';
-    if (!record) { renderSaved(); return; }
+    if (!record) { $('sheet-title').textContent = 'Explore NYC'; $('sheet-hint').textContent = idleHint; setSheet(false); renderSaved(); return; }
     const matchedCase = caseForBuilding(record);
     $('building-title').textContent = matchedCase ? matchedCase.address : `Building ${record.recordIndex + 1}`;
+    $('sheet-title').textContent = $('building-title').textContent;
+    $('sheet-hint').textContent = matchedCase ? '⚑ Flagged case' : 'Selected building';
+    setSheet(true);
     $('building-location').textContent = `${record.latitude.toFixed(5)}° N, ${Math.abs(record.longitude).toFixed(5)}° W`;
     $('height').textContent = `${record.height.toFixed(1)} m`;
     $('floors').textContent = record.floors === null ? 'Unknown' : format.format(record.floors);
@@ -251,6 +274,8 @@ export function createExplorer({ engine, streamer }) {
     $('structural-profile').hidden = true; $('case-profile').hidden = true; $('live-profile').hidden = false;
     root.dataset.panelExpanded = 'true'; root.dataset.hasSelection = 'true';
     setPlace(address.label || `NYC building ${address.bin}`, '');
+    $('sheet-title').textContent = address.label || `NYC building ${address.bin}`;
+    $('sheet-hint').textContent = 'Address records';
     if (!/^[1-5]\d{6}$/.test(String(address.bin || ''))) {
       if (Number.isFinite(address.lon) && Number.isFinite(address.lat)) moveTo(...project(address.lon, address.lat), 15, true);
       livePanel.render({ status: 'unverified', identity: { ...address, bin: null, modelMatched: false }, records: null,
@@ -415,14 +440,15 @@ export function createExplorer({ engine, streamer }) {
   };
   const activePointers = new Set();
   canvas.addEventListener('pointerdown', event => {
+    if (event.isPrimary) activePointers.clear();
     activePointers.add(event.pointerId);
     if (pendingOfficial) { addressController?.abort(); addressGeneration++; pendingOfficial = null; notify('Building navigation cancelled.'); }
     if (pending) { pending = null; notify('Building navigation cancelled.'); }
-    if (activePointers.size > 1) { pointer = null; return; }
-    pointer = { button: event.button, x: event.clientX, y: event.clientY, dragged: false, id: event.pointerId };
+    if (activePointers.size > 1) { if (pointer) pointer.multi = true; return; }
+    pointer = { button: event.button, x: event.clientX, y: event.clientY, dragged: false, multi: false, id: event.pointerId, pointerType: event.pointerType };
   });
   canvas.addEventListener('pointermove', event => {
-    if (pointer && Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) > 5) pointer.dragged = true;
+    if (event.pointerId === pointer?.id && Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) > tapSlop(pointer.pointerType)) pointer.dragged = true;
   });
   canvas.addEventListener('pointercancel', event => { activePointers.delete(event.pointerId); pointer = null; });
   canvas.addEventListener('pointerup', event => {

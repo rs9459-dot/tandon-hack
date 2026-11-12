@@ -1,6 +1,8 @@
 export function setupMobileUI(root) {
   const toggle = root.querySelector('#toggle-panel');
   const panel = root.querySelector('.panel');
+  const sheet = root.querySelector('#sheet-body');
+  const sheetToggle = root.querySelector('#sheet-toggle');
   if (!toggle || !panel) return { destroy() {} };
   if (!panel.id) panel.id = 'building-details-panel';
   const mobile = matchMedia('(max-width: 720px)');
@@ -11,8 +13,11 @@ export function setupMobileUI(root) {
     toggle.setAttribute('aria-expanded', String(expanded));
     toggle.textContent = expanded ? 'Hide building details' : 'Building details';
     const collapsed = mobile.matches && !expanded;
-    panel.inert = collapsed;
-    panel.setAttribute('aria-hidden', String(collapsed));
+    panel.dataset.expanded = String(expanded);
+    panel.inert = !sheet && collapsed;
+    panel.setAttribute('aria-hidden', String(!sheet && collapsed));
+    if (sheet) { sheet.inert = collapsed; sheet.setAttribute('aria-hidden', String(collapsed)); }
+    sheetToggle?.setAttribute('aria-expanded', String(expanded));
     const guide = root.querySelector('#controls-guide');
     if (guide) guide.textContent = mobile.matches ? 'Drag to orbit · Pinch to zoom · Two fingers to pan · Tap a building' : 'Drag to orbit · Right-drag to pan · Scroll to zoom · Esc to clear';
   }
