@@ -1,0 +1,11 @@
+.problem-flags { margin: 18px 0; padding: 16px; border: 1px solid #8eaab34d; border-radius: 8px; background: #142a30; color: #edf4f4; overflow-wrap: anywhere; }
+.problem-flags h3 { margin-top: 0; }
+.problem-flags h4 { margin: 20px 0 8px; font-size: 14px; }
+.problem-flags .problem-flag { margin: 10px 0; padding: 12px; border-left: 3px solid #e4bd70; background: #ffffff08; }
+.problem-flags .problem-flag-title { display: block; }
+.problem-flags .problem-flag p { margin: 6px 0; line-height: 1.5; }
+.problem-flags .problem-flag-meta, .problem-flags .problem-flags-intro { font-size: 12px; line-height: 1.5; color: #c0d1d5; }
+.problem-flags [data-category="housing-context"], .problem-flags [data-category="historical"], .problem-flags [data-category="nearby-work"], .problem-flags [data-category="data-gap"], .problem-flags [data-temporal="stale-snapshot"] { border-left-color: #92aab3; }
+.problem-flags a { color: #d5e8ff; }
+.problem-flags .problem-flags-limitations { margin: 16px 0; }
+.problem-flags summary { cursor: pointer; }

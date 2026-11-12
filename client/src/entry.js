@@ -1,4 +1,5 @@
 // Apply explorer defaults before the renderer's modules read URL switches.
+import { choosePerformanceProfile, performanceDefaults } from './explorer/performance.js';
 const url = new URL(location.href);
 const legacy = url.searchParams.get('mode') === 'simulation' || ['api', 'record', 'shot', 'play', 'showcase', 'fly'].some(k => url.searchParams.has(k));
 const explorer = !legacy && url.searchParams.get('explorer') !== '0';
@@ -8,18 +9,34 @@ if (legacy && url.searchParams.has('explorer')) {
 }
 if (explorer) {
   document.body.classList.add('building-explorer');
-  document.title = 'NYC Building Explorer';
+  document.title = 'NYC Building Watch';
+  const profile = choosePerformanceProfile({ quality: url.searchParams.get('quality'),
+    coarsePointer: matchMedia('(pointer: coarse)').matches, viewportWidth: innerWidth,
+    deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency,
+    saveData: navigator.connection?.saveData });
+  document.body.dataset.quality = profile.name;
+  window.__EXPLORER_PERFORMANCE = profile;
   // Prioritize the buildings around the camera; distant blocks keep their coarse skyline.
-  const defaults = { explorer: 1, spawn: 'wallst', near: 500, macro: 4500, pr: 1, sm: 1024, nocascade2: 1,
+  const defaults = { explorer: 1, spawn: 'wallst', ...performanceDefaults(profile), nocascade2: 1,
     ar32: 0, el14: 0,
     ao: 0, gi: 0, probe: 0, lod16: 0, lc69: 0, nosim: 1, nodress: 1, tw: 0, hero: 0, life: 0, vg36: 0, trains: 0,
     gfx: 'ssr:0,godrays:0,motionBlur:0,grain:0,chromAb:0,sharpness:0.2,definition:0.15', time: 'day' };
   for (const [key, value] of Object.entries(defaults)) if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+  url.searchParams.set('quality', profile.name);
+  // Shared desktop URLs may contain the old, expanded defaults. Low quality is a budget,
+  // so clamp those values as well instead of silently inheriting a desktop-sized workload.
+  if (profile.name === 'low') {
+    for (const key of ['near', 'macro', 'pr', 'sm']) {
+      const value = Number(url.searchParams.get(key));
+      url.searchParams.set(key, Number.isFinite(value) && value > 0 ? Math.min(value, defaults[key]) : defaults[key]);
+    }
+    url.searchParams.set('noshadow', '1');
+  }
   history.replaceState(null, '', url);
-  document.querySelector('#loading h1').textContent = 'NYC Building Explorer';
-  document.querySelector('#loading p').textContent = 'Preparing the five boroughs…';
+  document.querySelector('#loading h1').textContent = 'NYC Building Watch';
+  document.querySelector('#loading p').textContent = 'Opening the lightweight neighborhood map…';
   const hint = document.createElement('span');
-  hint.className = 'boot-hint'; hint.textContent = 'Building the first view can take a moment. Buildings stream as you explore.';
+  hint.className = 'boot-hint'; hint.textContent = 'Simple building shapes. Nearby tiles only.';
   document.querySelector('#loading').append(hint);
 }
 function fail(message, retry = true) {
@@ -35,10 +52,22 @@ function fail(message, retry = true) {
   }
 }
 window.addEventListener('city-boot-error', e => fail('City assets could not load. Check setup and try again.'));
+const openRecords = fallback => import('./explorer/records-view.js')
+  .then(({ startRecordsView }) => startRecordsView({ fallback }))
+  .catch(error => { console.error(error); fail('The records view could not start. Check your connection and retry.'); });
+if (explorer && url.searchParams.get('view') === 'records') {
+  // This branch deliberately precedes canvas creation: records never need WebGL.
+  await openRecords(false);
+} else {
 const canvas = document.createElement('canvas');
-const context = canvas.getContext('webgl2');
+const context = canvas.getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
 if (!context) {
-  fail('This demo needs WebGL2. Enable browser hardware acceleration or use a WebGL2-capable browser.', false);
+  if (explorer) await openRecords(true);
+  else fail('This demo needs WebGL2. Enable browser hardware acceleration or use a WebGL2-capable browser.', false);
+} else if (explorer) {
+  // Do not import the simulation graph, facade shaders, models or textures in the default viewer.
+  import('./explorer/lite.js').then(({ startLiteExplorer }) => startLiteExplorer(canvas, context))
+    .catch(error => { console.error(error); fail('The map could not start. Check the city tiles and retry.'); });
 } else {
   context.getExtension('WEBGL_lose_context')?.loseContext();
   const { DefaultLoadingManager } = await import('three');
@@ -48,4 +77,5 @@ if (!context) {
     window.dispatchEvent(new Event('city-asset-error'));
   };
   import('./main.js').catch(error => { console.error(error); fail('The 3D viewer could not start. Check the connection and retry.'); });
+}
 }

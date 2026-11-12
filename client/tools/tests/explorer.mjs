@@ -9,6 +9,7 @@ import { BuildingPicker } from '../../src/explorer/picking.js';
 import { FLATBUSH_CASE, caseForBuilding } from '../../src/explorer/cases.js';
 import { buildingsOf, holesOf, parseTile } from '../../src/world/tiledata.js';
 import { project } from '../../src/shared/geo.js';
+import { decodeBuildings } from '../../src/explorer/lite-streamer.js';
 
 const rectangle = (x, z, w = 10, d = 10) => [[x, z], [x + w, z], [x + w, z + d], [x, z + d]];
 const record = (tile, index, footprint, height = 10, holes = []) =>
@@ -241,4 +242,35 @@ test('real Flatbush roof and adjacent roof clicks produce separate, correctly fl
     picker.removeTile('2_31');
     assert.equal(pickDown(picker, flatbush.x, flatbush.z), null);
   } finally { picker.dispose(); }
+});
+
+
+test('lightweight tile decoding preserves exact case identity, dimensions, and footprint', () => {
+  const { records } = decodeBuildings(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '2_31');
+  const decoded = records.find(r => r.id === FLATBUSH_CASE.modelId);
+  assert.ok(decoded);
+  assert.equal(caseForBuilding(decoded), FLATBUSH_CASE);
+  assert.equal(decoded.height, flatbush.height);
+  assert.equal(decoded.floors, flatbush.floors);
+  assert.deepEqual(decoded.footprint, flatbush.footprint);
+  assert.deepEqual(decoded.holes, flatbush.holes);
+  assert.equal(decoded.baseY, 0, 'Lite renderer uses flat ground without changing modeled height');
+});
+
+test('lightweight decoding filters invalid height without renumbering original records', () => {
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const parsed = parseTile(buffer);
+  new DataView(buffer).setFloat32(parsed.S.bldg.byteOffset + 10 * 44 + 12, -1, true);
+  const { records } = decodeBuildings(buffer, '2_31');
+  assert.equal(records.some(r => r.recordIndex === 10), false);
+  assert.equal(caseForBuilding(records.find(r => r.recordIndex === 130)), FLATBUSH_CASE);
+});
+
+test('lightweight decoding rejects invalid binary and out-of-range footprint sections', () => {
+  assert.throws(() => decodeBuildings(new ArrayBuffer(0), '2_31'), /Invalid tile size/);
+  assert.throws(() => decodeBuildings(new ArrayBuffer(16), '2_31'), /bad tile magic/);
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const parsed = parseTile(buffer);
+  new DataView(buffer).setUint32(parsed.S.bldg.byteOffset + 10 * 44, 0xffffffff, true);
+  assert.throws(() => decodeBuildings(buffer, '2_31'), /Invalid footprint/);
 });

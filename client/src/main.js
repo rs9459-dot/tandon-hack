@@ -89,6 +89,7 @@ const streamer = new Streamer(engine.scene, {
     return r;
   },
 });
+if (BUILDING_EXPLORER) engine.explorerIdle = () => streamer.idle();
 
 engine.groundAt = (x, z) => { try { return streamer.terrainAt ? streamer.terrainAt(x, z) : null; } catch { return null; } };   // DP37 (core/engine.js): the ground under the lens caps its near plane
 import { HeroFacades } from './world/heroFacades.js';
@@ -773,8 +774,10 @@ async function boot() {
     if (e.code === 'KeyR') weather.set(weather.wet > 0.25 ? 0 : 0.8);
   });
   if (!SHOWCASE) import('./ui/editor.js').then((m) => m.initEditor({ engine, sky })).catch((e) => console.warn('editor unavailable', e));
-  import('./city/props.js').then((m) => m.upgradeProps(instancer)).catch((e) => console.warn('props unavailable', e));
-  import('./city/trees.js').then((m) => m.upgradeTrees(instancer)).catch((e) => console.warn('trees unavailable', e));
+  if (!engine.explorerLow) {
+    import('./city/props.js').then((m) => m.upgradeProps(instancer)).catch((e) => console.warn('props unavailable', e));
+    import('./city/trees.js').then((m) => m.upgradeTrees(instancer)).catch((e) => console.warn('trees unavailable', e));
+  }
 
   const audio = BUILDING_EXPLORER ? { update() {} } : initAudio();
   // ---- scenario config (?scenario=url): reproducible runs for data generation

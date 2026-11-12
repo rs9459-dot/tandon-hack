@@ -8,6 +8,7 @@ import path from 'node:path';
 const base = process.env.EXPLORER_URL || 'http://127.0.0.1:5219/';
 const output = path.resolve('output/playwright');
 const productionSmoke = process.argv.includes('--production-smoke');
+const includeSimulation = process.argv.includes('--simulation');
 await fs.mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -18,7 +19,11 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 1000
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
 page.setDefaultNavigationTimeout(60000);
-const errors = [], results = [];
+const errors = [], results = [], requests = [], writes = [];
+page.on('request', request => {
+  requests.push(new URL(request.url()).pathname);
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) writes.push({ url: request.url(), method: request.method() });
+});
 let deliberateFailure = false;
 page.on('pageerror', error => errors.push({ kind: 'pageerror', message: error.message, expected: deliberateFailure }));
 page.on('console', message => {
@@ -75,7 +80,7 @@ try {
   if (productionSmoke) {
     await check('production built viewer and Flatbush profile', async () => {
       await page.goto(base, { waitUntil: 'domcontentloaded' }); await ready();
-      await page.getByRole('button', { name: '⚑ Flatbush case', exact: true }).click();
+      await page.locator('#show-case').click();
       await selected('v0.7.1:2_31:130'); await ready();
       assert.equal(await page.locator('#case-profile').isVisible(), true);
       assert.equal(await page.locator('#building-title').textContent(), '1321 Flatbush Avenue');
@@ -90,6 +95,10 @@ try {
     log('Initial snapshot', (await page.locator('#explorer').ariaSnapshot()).slice(0, 1000));
     assert.equal(await page.locator('#place-caption').textContent(), 'Lower Manhattan');
     await page.screenshot({ path: path.join(output, 'browser-manhattan.png') });
+  });
+  await check('viewer excludes heavy simulator and decorative assets', async () => {
+    assert.equal(requests.some(url => /\/(models|textures)\//.test(url)), false, 'Lite view must not fetch model or texture banks');
+    assert.equal(requests.some(url => /\/(?:src\/)?main(?:-[^/]*)?\.js$/.test(url)), false, 'Lite view must not import the simulator entry');
   });
   await check('actual canvas click selects; orbit drag does not select', async () => {
     genericId = await clickRoof();
@@ -109,8 +118,28 @@ try {
       await page.screenshot({ path: path.join(output, `browser-${borough.toLowerCase().replaceAll(' ', '-')}.png`) });
     });
   }
+  await check('repeated borough jumps keep GPU resources bounded and idle rendering stops', async () => {
+    for (const borough of ['Brooklyn', 'Queens', 'The Bronx', 'Staten Island', 'Manhattan', 'Brooklyn', 'Queens', 'The Bronx', 'Staten Island', 'Manhattan']) {
+      await page.getByRole('button', { name: borough, exact: true }).click(); await ready();
+      const stats = await page.evaluate(() => window.__LITE_EXPLORER_STATS());
+      assert.equal(stats.mode, 'lightweight');
+      assert.ok(stats.maxTiles <= 9 && stats.tiles <= stats.maxTiles, `Tile budget exceeded: ${JSON.stringify(stats)}`);
+      assert.ok(stats.geometries <= 20, `Geometry resources leaked: ${JSON.stringify(stats)}`);
+      assert.equal(stats.textures, 0, 'Simple buildings should not allocate texture banks');
+      assert.ok(stats.calls <= 20, `Too many draw calls: ${JSON.stringify(stats)}`);
+      assert.ok(stats.pixels <= 1_000_000, `Drawing buffer exceeds one million pixels: ${JSON.stringify(stats)}`);
+      assert.ok(stats.pixelRatio <= 1);
+      assert.equal(stats.contextLost, false);
+      assert.ok(await page.evaluate(() => window.__BUILDING_EXPLORER.picker.tiles.size <= 9));
+    }
+    await page.waitForTimeout(600);
+    const frames = await page.evaluate(() => window.__LITE_EXPLORER_STATS().frames);
+    await page.waitForTimeout(1200);
+    assert.equal(await page.evaluate(() => window.__LITE_EXPLORER_STATS().frames), frames, 'GPU drawing must stop when view is idle');
+    log('Lite renderer budgets', await page.evaluate(() => window.__LITE_EXPLORER_STATS()));
+  });
   await check('Flatbush exact building and red flag', async () => {
-    await page.getByRole('button', { name: '⚑ Flatbush case', exact: true }).click();
+    await page.locator('#show-case').click();
     await selected('v0.7.1:2_31:130'); await ready();
     assert.equal(await page.locator('#case-profile').isVisible(), true);
     assert.equal(await page.locator('#building-title').textContent(), '1321 Flatbush Avenue');
@@ -124,26 +153,63 @@ try {
     assert.equal(await page.locator('#no-safety').isVisible(), true);
   });
   await check('save, leave borough, return, and reload persistence', async () => {
-    await page.getByRole('button', { name: '⚑ Flatbush case', exact: true }).click();
+    await page.locator('#show-case').click();
     await selected('v0.7.1:2_31:130');
     const before = await cameraPosition();
-    await page.getByRole('button', { name: 'Save as my building', exact: true }).click();
+    await page.locator('#save-building').click();
     assert.deepEqual(await cameraPosition(), before, 'Panel save must not move the camera');
     assert.equal(await page.evaluate(() => window.__BUILDING_EXPLORER.saved?.id), 'v0.7.1:2_31:130');
     await page.getByRole('button', { name: 'Queens', exact: true }).click(); await ready();
-    await page.getByRole('button', { name: 'My building ↗', exact: true }).click();
+    await page.locator('#go-saved').click();
     await selected('v0.7.1:2_31:130');
     await page.reload({ waitUntil: 'domcontentloaded' }); await ready();
-    assert.equal(await page.getByRole('button', { name: 'My building ↗', exact: true }).isEnabled(), true);
-    await page.getByRole('button', { name: 'My building ↗', exact: true }).click();
+    assert.equal(await page.locator('#go-saved').isEnabled(), true);
+    await page.locator('#go-saved').click();
     await selected('v0.7.1:2_31:130'); await ready();
+  });
+  await check('structural categories and sample alerts are clearly scoped', async () => {
+    const structural = await page.locator('#structural-profile').textContent();
+    for (const category of ['Façade inspections', 'Vacate orders', 'Stop-work orders', 'Nearby construction permits']) assert.ok(structural.includes(category));
+    assert.match(await page.locator('#case-profile').textContent(), /count does not establish structural risk/);
+    assert.doesNotMatch(await page.locator('#case-profile').textContent(), /50\+ open/);
+    await page.locator('#preview-alert').click();
+    assert.equal(await page.locator('#sample-alert').isVisible(), true);
+    assert.match(await page.locator('#sample-alert').textContent(), /fictional event/);
+    assert.match(await page.locator('#sample-alert').textContent(), /No new order was detected/);
+  });
+  await check('neighbor photo draft downloads locally and resets on selection change', async () => {
+    const before = await cameraPosition(), writesBefore = writes.length;
+    await page.locator('#open-report').click();
+    assert.match(await page.locator('#report-address').inputValue(), /1321 Flatbush/);
+    await page.locator('#report-description').fill('Test-only draft: crack visible beside a window.');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
+    await page.locator('#report-photo').setInputFiles({ name: 'test-concern.png', mimeType: 'image/png', buffer: png });
+    await page.waitForFunction(() => document.querySelector('#report-feedback').textContent.includes('Photo attached locally'));
+    assert.equal(await page.locator('#report-photo-preview').isVisible(), true);
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download report draft', exact: true }).click();
+    const download = await downloadPromise;
+    const draft = JSON.parse(await fs.readFile(await download.path(), 'utf8'));
+    assert.equal(draft.modelId, 'v0.7.1:2_31:130');
+    assert.match(draft.status, /LOCAL DRAFT.*NOT FILED/);
+    assert.equal(draft.photo.name, 'test-concern.png');
+    assert.match(draft.photo.dataUrl, /^data:image\/png;base64,/);
+    assert.equal(writes.length, writesBefore, 'Draft actions must not upload or submit anything');
+    assert.deepEqual(await cameraPosition(), before, 'Report interactions must not move map');
+    await page.locator('#clear-report').click();
+    assert.equal(await page.locator('#report-photo-preview').isVisible(), false);
+    assert.equal(await page.locator('#report-description').inputValue(), '');
+    await page.locator('#report-description').fill('Should clear when the selected building changes.');
+    await clickRoof('v0.7.1:2_31:10');
+    assert.equal(await page.locator('#report-section').isVisible(), false);
+    assert.equal(await page.locator('#report-description').inputValue(), '');
   });
   await check('replace and remove saved building', async () => {
     await clickRoof('v0.7.1:2_31:10');
-    await page.getByRole('button', { name: 'Replace my saved building', exact: true }).click();
+    await page.locator('#save-building').click();
     assert.equal(await page.evaluate(() => window.__BUILDING_EXPLORER.saved?.id), 'v0.7.1:2_31:10');
-    await page.getByRole('button', { name: 'Remove saved building', exact: true }).click();
-    assert.equal(await page.getByRole('button', { name: 'My building ↗', exact: true }).isDisabled(), true);
+    await page.locator('#remove-saved').click();
+    assert.equal(await page.locator('#go-saved').isDisabled(), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('nyc-building-explorer.my-building.v1')), null);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#intro').isVisible(), true);
@@ -153,7 +219,7 @@ try {
     await page.waitForFunction(() => !window.__BUILDING_EXPLORER.streamer.tiles.has('2_31'), null, { timeout: 60000 });
     deliberateFailure = true;
     await page.route('**/tiles/t_2_31.bin', route => route.fulfill({ status: 503, body: 'Deliberate acceptance test failure' }));
-    await page.getByRole('button', { name: '⚑ Flatbush case', exact: true }).click();
+    await page.locator('#show-case').click();
     await page.waitForFunction(() => window.__BUILDING_EXPLORER.streamer.failures.has('near:2_31'), null, { timeout: 60000 });
     await page.getByRole('button', { name: 'Retry', exact: true }).waitFor({ state: 'visible', timeout: 15000 });
     await page.screenshot({ path: path.join(output, 'browser-retry-state.png') });
@@ -161,10 +227,20 @@ try {
     await page.getByRole('button', { name: 'Retry', exact: true }).click();
     await page.waitForFunction(() => window.__BUILDING_EXPLORER.streamer.tiles.get('2_31')?.state === 'ready', null, { timeout: 60000 });
     // A very slow test host may let the pending-selection deadline expire; the explicit case button must still work.
-    await page.getByRole('button', { name: '⚑ Flatbush case', exact: true }).click();
+    await page.locator('#show-case').click();
     await selected('v0.7.1:2_31:130');
     assert.equal(await page.evaluate(() => window.__BUILDING_EXPLORER.streamer.failures.size), 0);
     deliberateFailure = false;
+  });
+  await check('graphics context loss presents recovery instead of continuing to draw', async () => {
+    await page.locator('#app canvas').evaluate(canvas => canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+    await page.waitForFunction(() => window.__LITE_EXPLORER_STATS().contextLost);
+    await page.locator('#retry-assets').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => /graphics context was lost/i.test(document.querySelector('#status-text').textContent));
+    const frames = await page.evaluate(() => window.__LITE_EXPLORER_STATS().frames);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.__LITE_EXPLORER_STATS().frames), frames);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await ready();
   });
   await check('unavailable storage keeps map usable and explains save failure', async () => {
     await page.addInitScript(() => {
@@ -173,11 +249,11 @@ try {
     });
     await page.reload({ waitUntil: 'domcontentloaded' }); await ready();
     await clickRoof();
-    assert.equal(await page.getByRole('button', { name: 'Save as my building', exact: true }).isDisabled(), true);
+    assert.equal(await page.locator('#save-building').isDisabled(), true);
     assert.equal(await page.locator('#storage-note').isVisible(), true);
-    assert.equal(await page.getByRole('button', { name: 'My building ↗', exact: true }).isDisabled(), true);
+    assert.equal(await page.locator('#go-saved').isDisabled(), true);
   });
-  await check('original simulator remains available with its own HUD', async () => {
+  if (includeSimulation) await check('original simulator remains available with its own HUD', async () => {
     const simulator = await context.newPage();
     await simulator.goto(base + '?mode=simulation&nosim=1&near=350&macro=2000&pr=1&ao=0&gi=0&nodress=1&hero=0&tw=0&pc26=0', { waitUntil: 'domcontentloaded' });
     await simulator.waitForFunction(() => document.querySelector('#app canvas') && window.__STREAMER?.tiles?.size > 0, null, { timeout: 60000 });
@@ -186,14 +262,15 @@ try {
     assert.match(await simulator.locator('#help').textContent(), /WASD/);
     await simulator.close();
   });
-  await check('WebGL2 unavailable shows a clear non-loading message', async () => {
+  await check('WebGL2 unavailable opens searchable records without the map', async () => {
     const noGL = await context.newPage();
     await noGL.addInitScript(() => {
       const getContext = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function(type, ...args) { return type === 'webgl2' ? null : getContext.call(this, type, ...args); };
     });
     await noGL.goto(base, { waitUntil: 'domcontentloaded' });
-    await noGL.getByText('This demo needs WebGL2.', { exact: false }).waitFor({ state: 'visible', timeout: 15000 });
+    await noGL.locator('#records-fallback').waitFor({ state: 'visible', timeout: 15000 });
+    assert.equal(await noGL.getByRole('combobox', { name: 'Find an NYC building' }).isVisible(), true);
     assert.equal(await noGL.locator('#bar').isVisible(), false);
     assert.equal(await noGL.locator('#loading button').count(), 0);
     await noGL.screenshot({ path: path.join(output, 'browser-webgl-unavailable.png') });

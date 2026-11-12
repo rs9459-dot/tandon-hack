@@ -1,0 +1,44 @@
+html body.records-only { overflow: auto; min-height: 100%; height: auto; background: #0c2027; color: #edf4f3; }
+body.records-only #app { position: static; min-height: 100dvh; }
+#records-view { box-sizing: border-box; width: min(100%, 860px); margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); font: 16px/1.55 system-ui, sans-serif; }
+#records-view *, #records-view *::before, #records-view *::after { box-sizing: border-box; }
+#records-view [hidden] { display: none !important; }
+#records-view h1 { font-size: clamp(25px, 5vw, 36px); margin: 0; letter-spacing: -.04em; }
+#records-view h2 { font-size: 24px; margin: 0 0 10px; }
+#records-view h3 { font-size: 19px; overflow-wrap: anywhere; }
+#records-view p { color: #bdd0d3; margin: 8px 0; }
+#records-view a { color: #c1ed89; overflow-wrap: anywhere; text-underline-offset: 3px; }
+#records-view button, #records-view input, #records-view summary, #records-map-link { min-height: 44px; }
+#records-view button { padding: 10px 16px; background: #c1ed89; color: #14291f; border: 1px solid #c1ed89; border-radius: 8px; font: inherit; cursor: pointer; }
+#records-view button:disabled { opacity: .6; cursor: wait; }
+#records-view input { width: 100%; min-width: 0; border: 1px solid #6b8e95; background: #0d282f; border-radius: 8px; padding: 11px 13px; color: #fff; font: inherit; font-size: 16px; }
+#records-view :focus-visible { outline: 3px solid #c1ed89; outline-offset: 3px; }
+#records-view .records-header { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding-bottom: 24px; border-bottom: 1px solid #ffffff20; }
+#records-view .records-eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+#records-map-link { display: flex; align-items: center; font-size: 14px; white-space: nowrap; }
+#records-view .records-intro { padding: 28px 0 22px; }
+#records-view .records-notice { padding: 12px; border-left: 3px solid #c1ed89; background: #c1ed8910; }
+#records-view .records-search, #records-result { padding: 22px; border-radius: 14px; border: 1px solid #ffffff25; background: #123039; margin-bottom: 20px; }
+#records-view .address-search { position: static; width: auto; background: none; border: none; box-shadow: none; }
+#records-view label { display: block; margin-bottom: 8px; font-weight: 600; }
+#records-view .search-input-row, #records-view .records-bin-row { display: flex; align-items: stretch; gap: 8px; }
+#records-view .search-results { position: static; max-height: 330px; overflow: auto; list-style: none; padding: 0; margin: 12px 0; background: #0b222a; border: 1px solid #5f7e86; border-radius: 8px; }
+#records-view .search-results [role="option"] { padding: 12px; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; border-bottom: 1px solid #ffffff17; }
+#records-view .search-results [aria-selected="true"], #records-view .search-results [role="option"]:hover { background: #294b52; }
+#records-view .search-status { font-size: 14px; }
+#records-view .search-provenance, #records-view footer { font-size: 12px; }
+#records-view .records-bin { margin-top: 20px; }
+#records-view summary { cursor: pointer; padding: 10px 0; }
+#records-view .records-bin form { margin: 8px 0; }
+#records-view .live-records > section { border-top: 1px solid #ffffff25; margin-top: 24px; padding-top: 14px; }
+#records-view .live-records table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#records-view .live-records th, #records-view .live-records td { padding: 8px; text-align: left; border-bottom: 1px solid #ffffff20; overflow-wrap: anywhere; }
+#records-view .record-list { max-height: 420px; overflow-y: auto; padding-left: 22px; }
+#records-view .record-list li { margin-bottom: 18px; overflow-wrap: anywhere; }
+#records-view footer { padding: 10px 0; }
+@media (max-width: 480px) {
+  #records-view { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  #records-view .records-header { align-items: start; }
+  #records-map-link { font-size: 12px; }
+  #records-view .records-search, #records-result { padding: 16px; }
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Download the release-matched browser banks, resumably, without extra Python packages."""
 import concurrent.futures
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -56,7 +57,11 @@ def download(entry):
 
 
 if __name__ == '__main__':
-    entries = [entry for bank in ('tiles', 'models', 'textures') for entry in files(bank)]
+    parser = argparse.ArgumentParser(description='Download pinned city assets. The lightweight viewer only needs tiles.')
+    parser.add_argument('--full', action='store_true', help='Also download models and textures for the original simulator')
+    args = parser.parse_args()
+    banks = ('tiles', 'models', 'textures') if args.full else ('tiles',)
+    entries = [entry for bank in banks for entry in files(bank)]
     print(f'{RELEASE}: {len(entries):,} files, {sum(e["size"] for e in entries) / 1e9:.2f} GB. Existing files are verified and reused.', flush=True)
     failures = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:

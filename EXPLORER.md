@@ -1,10 +1,10 @@
 # NYC Building Explorer
 
-A local browser demo for exploring NYC's five boroughs, selecting a building, viewing its model attributes, and saving one building in this browser. The default experience uses mouse navigation; the original Valdrada simulator remains available separately.
+A local browser demo for exploring NYC's five boroughs, selecting a building, and watching one building in this browser. The default viewer draws simple footprint extrusions, keeping attention on structural warning records rather than photorealistic scenery. The original Valdrada simulator remains available separately.
 
 ## Run locally
 
-Requirements: Node.js 22.12 or later, npm, Python 3.11 or later, and a WebGL2-capable desktop browser with hardware acceleration enabled. A discrete GPU is recommended upstream; actual performance depends on the device.
+Requirements: Node.js 22.12 or later, npm, Python 3.11 or later, and a WebGL2-capable desktop browser with hardware acceleration enabled. The lightweight viewer avoids the simulator's textures, detailed models, shadows, and postprocessing. Actual performance still depends on the device.
 
 From the project root:
 
@@ -15,9 +15,9 @@ npm run assets
 npm run dev
 ```
 
-Open [the explorer](http://127.0.0.1:5219/). The development server binds to localhost, uses port 5219, and fails if that port is occupied. The initial city view may take a moment to assemble and compile shaders.
+Open [the explorer](http://127.0.0.1:5219/). The development server binds to localhost, uses port 5219, and fails if that port is occupied. Nearby city tiles stream in as the map opens.
 
-The asset command is equivalent to `python3 tools/explorer-assets.py`. It downloads the release's `Content/tiles`, `Content/models`, and `Content/textures` banks from Hugging Face into `client/public`. The verified release listing contains **4,980 files totaling approximately 4.84 GB**, larger than the upstream build guide's older 3.1 GB estimate. Allow additional disk space for the source checkout, dependencies, and production build.
+The asset command is equivalent to `python3 tools/explorer-assets.py`. It downloads only the release's `Content/tiles` bank from Hugging Face into `client/public`; the lightweight viewer does not need models or textures. To install the original simulator's complete asset banks, run `python3 tools/explorer-assets.py --full`. The full release contains **4,980 files totaling approximately 4.84 GB**. Allow additional disk space for dependencies and the production build.
 
 Interrupted downloads can be restarted with the same command. It reuses existing files after checking sizes and available SHA-256 checksums, retries failed files, and replaces completed files atomically. The asset directories and partial downloads inside them are excluded from Git. Internet access is needed for setup and optional case refreshes; the installed demo serves its city assets and case snapshot locally.
 
@@ -25,27 +25,36 @@ Interrupted downloads can be restarted with the same command. It reuses existing
 
 - Drag with the left mouse button to orbit, right-drag to pan, and scroll to zoom.
 - Use borough shortcuts to jump between Manhattan, Brooklyn, Queens, the Bronx, and Staten Island. Reset returns to Lower Manhattan.
+- Search NYC's citywide PAD address index, including Queens hyphenated numbers and address aliases. Select a result explicitly; results without a verified BIN remain location-only and do not inherit nearby buildings' records.
 - Click a building to highlight its footprint and open its profile. Camera drags do not count as selections. Click empty space or press Escape to clear the selection.
-- Save a selected building as **My building**. Use the return action to revisit it after navigating or reloading; replace or remove it at any time.
+- Watch one selected building in this browser. Use the return action to revisit it after navigating or reloading; replace or remove it at any time.
 - Open the curated **1321 Flatbush Avenue** case to inspect its red review flag and supporting records.
 
-The explorer leaves optional measured-ground packages disabled (`lc69=0`); these packages are outside the three downloaded asset banks.
+The lightweight viewer retains at most nine nearby tiles, fetches two at a time, caps drawing at 30 fps and one million physical pixels, and stops GPU drawing while idle or hidden. It loads building footprints and heights from nearby tiles only. It does not load the detailed simulator, facade meshes, texture banks, moving crowds, shadows, or postprocessing. Distant city geometry is omitted; jump to a borough or pan the map to load its buildings. Courtyard holes and original building identities remain available for selection.
 
-The city streams nearby detailed tiles and distant geometry around the view. Building selection operates on loaded detailed footprints; distant skyline geometry requires moving closer before selection. The profile's height, floors, and footprint area describe the compiled model. Unknown values are left unavailable. The model can contain historical geometry, including the pre-collapse building at 1321 Flatbush Avenue.
-
-The explorer defaults to a 500 m detail radius, a 4.5 km coarse skyline, and 1024 px shadows. It skips the simulator's detailed area kits, elevated-rail kit, campus decoration, ambient audio, and unused perception setup. Shader warm-up releases the map when the initial tiles are ready, including sparse views with fewer than five tiles. URL overrides such as `?near=700&macro=6000&sm=2048&ar32=1&el14=1` restore more scenery; the original simulator keeps its own defaults.
+The profile's height, floors, and footprint area describe the compiled model. Unknown values are left unavailable. The model can contain historical geometry, including the pre-collapse building at 1321 Flatbush Avenue.
 
 One saved building is held in browser local storage, with no account or server-side persistence. Its identity combines dataset version, tile key, and original building record index. The save is specific to this browser and origin; changing between `localhost` and `127.0.0.1` uses a different storage area. Saved model identities are not NYC Building Identification Numbers (BINs). An incompatible release or missing record must be reselected, rather than silently reassigned to a nearby building.
 
-Open [the original simulator](http://127.0.0.1:5219/?mode=simulation) for Valdrada's original drone and first-person controls. Use this clean URL instead of retaining the explorer's performance parameters. See `client/README.md` for simulator controls.
+Open [the original simulator](http://127.0.0.1:5219/?mode=simulation) for Valdrada's original drone and first-person controls, after installing the full asset banks. This optional simulator has much higher GPU requirements. Use this clean URL instead of retaining the explorer's performance parameters. See `client/README.md` for simulator controls.
 
 ## Case data and boundaries
 
-The only connected safety example is the curated 1321 Flatbush Avenue case. Its official address, BIN, BBL, and footprint were matched to one exact record in the pinned city model. The November 12, 2026 HPD snapshot contains **98 open and 31 closed violations**. The red flag is a prompt to review documented conditions; it is not a structural safety score or a prediction of collapse.
+The curated 1321 Flatbush Avenue case has an official address, BIN, BBL, and footprint matched to one exact model record. Its November 12, 2026 HPD snapshot contains **98 open and 31 closed violations**. The red marker identifies a retrospective collapse case. The HPD count is housing-condition context, not a structural-risk threshold or prediction of collapse. Its current agency records load separately from the historical snapshot.
+
+Selecting an address with a verified BIN automatically queries DOB BIS civil penalties, DOB NOW civil penalties, DOB OATH/ECB violations, DOB complaints, and HPD housing violations. Clicking a model first requires a reliable official footprint match. The panel shows source statuses, retrieval time, separate grouped totals, and a bounded recent-record preview. DOB BIS and DOB NOW can overlap; their totals are never summed. Successful results are cached for five minutes; **Refresh official records** bypasses that cache. Failed sources show unavailable, never zero. See [DOB source coverage](docs/dob-records.md).
+
+The profile includes six demo **record-review priorities**: U (Unrated), A (No flagged records in checked sources), B (Monitor), C (Priority review), D (Red flag), and E (Official emergency, reserved). Active Class 1 OATH/ECB records or documented collapse history produce D. Flatbush's D includes retrospective evidence; the app does not claim to have predicted its collapse. The 98 HPD violations alone cannot create D. Missing or uncertain coverage cannot create A. See [the exact rules and limitations](docs/rating-methodology.md).
+
+Nearby construction context automatically queries official BIS and DOB NOW permit locations within 100 metres. Each result retains its own BIN, work type, source status, issuance/expiration dates and distance. Issued unexpired permits may produce B context; they do not establish active work, a shared wall or unsafe conditions. Results are bounded, and missing, partial or stale coverage is explicit. The supplied Bedford Avenue stop-work violation remains a separately resolved historical record.
+
+Current façade-condition assessments, active vacate orders and active stop-work orders are not yet connected as dedicated feeds. Historical violations or complaint dispositions do not establish whether an order is currently active.
 
 The neighboring Bedford Avenue construction site's Class 1 violation is shown separately as historical context. The supplied DOB record marks it resolved with an accepted correction certificate and no remaining penalty balance. It is not included in the 98 open HPD violations.
 
-This is a retrospective demonstration, not a live citywide safety service. Other buildings have no connected safety assessment, and missing data does not establish safety. Address search, general BIN matching, automated citywide violation ingestion, accounts, and public hosting are outside this demo. See [the evidence notes](docs/explorer-evidence.md) for identity checks, sources, dates, and status distinctions.
+Watching a building currently saves it locally; no background monitoring or outbound alerts are connected. Neighbor reports are local drafts with photo previews and a download action, not city filings. Use the supplied official NYC reporting link to submit a report separately. Safety warnings are intended to remain free, and the demo has no payment flow.
+
+Published records load on selection; this is not background citywide monitoring or a structural safety assessment. Missing records do not establish safety. The official address index covers all five boroughs, but a search result is not a guarantee of a matching historical 3D model or complete records. See [address coverage](docs/address-coverage.md) and [case evidence](docs/explorer-evidence.md). Accounts, automated alerts and public hosting remain outside this demo.
 
 To intentionally refresh the one HPD snapshot:
 
@@ -60,10 +69,14 @@ This queries official dataset `wvxf-dwi5` by BIN, checks identity and duplicate 
 ```sh
 npm test
 npm run test:explorer
+npm run test:addresses
+npm run test:ratings
 npm run build
 ```
 
-With the dev server running and Google Chrome installed in `/Applications` on this Mac, run `npm run test:browser` for the isolated headless browser acceptance suite. It covers all five boroughs, actual map clicks, saved-building persistence, retry recovery, blocked storage, simulator compatibility, and the WebGL2 fallback. Screenshots and the results report are written to the ignored `output/playwright/` folder.
+Run `npm run audit:addresses` for the live, representative five-borough address audit (internet required). This is a smoke check, not an exhaustive census. With the development server running, `node tools/address-browser.mjs` verifies automatic DOB pulls, explicit refresh, and missing-BIN behavior using deterministic API fixtures.
+
+With the dev server running and Google Chrome installed in `/Applications` on this Mac, run `npm run test:browser` for the isolated headless browser acceptance suite. It covers all five boroughs, actual map clicks, saved-building persistence, retry recovery, blocked storage, bounded rendering resources, and the WebGL2 fallback. The heavy simulator compatibility check is opt-in: `npm run test:browser -- --simulation`. Screenshots and the results report are written to the ignored `output/playwright/` folder.
 
 The first command runs upstream geometry checks. Explorer checks cover picking, saved identities, the HPD snapshot, and the exact Flatbush footprint match; download the assets first for the real-tile check. The production build is written to `client/dist`; serve it at a web server's root path, as required by Valdrada's asset URLs. A build may copy the large downloaded asset banks, so reserve additional disk space.
 

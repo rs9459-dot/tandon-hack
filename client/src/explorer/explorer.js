@@ -4,7 +4,14 @@ import { BuildingPicker, pickingGeometry } from './picking.js';
 import { DATASET_VERSION, STORAGE_KEY, parseSavedBuilding, isClick } from './records.js';
 import { FLATBUSH_CASE, caseForBuilding } from './cases.js';
 import hpd from './flatbush-hpd.json';
-import { project } from '../shared/geo.js';
+import { project, tileId } from '../shared/geo.js';
+import { getFootprintsByBin } from './nyc-api.js';
+import { officialInteriorPoint, matchModelBuilding, selectAddressFootprint } from './identity.js';
+import { createBuildingConnection } from './connection.js';
+import { createAddressSearch } from './search.js';
+import { createLivePanel } from './live-panel.js';
+import { setupMobileUI } from './mobile-ui.js';
+import { getNearbyWork } from './adjacency.js';
 
 export const BOROUGHS = [
   { name: 'Manhattan', place: 'Lower Manhattan', lon: -74.011, lat: 40.707 },
@@ -16,41 +23,53 @@ export const BOROUGHS = [
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const snapshotDate = new Date(hpd.retrievedAt).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' });
 const openRecords = hpd.records.filter(r => r.violationstatus === 'Open');
-const flagActive = hpd.open >= 50;
+// This is a documented, retrospective collapse case—not a housing-violation scoring rule.
+const flagActive = true;
 
 const template = `
   <header>
     <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21V10h5v11M8 21V3h8v18M16 21V8h5v13M1 21h22M11 7h2M11 11h2M11 15h2"/></svg></div>
-    <div class="brand">NYC <span>Building Explorer</span></div>
-    <div class="brand-note">FIVE BOROUGHS. YOUR BUILDING.</div>
+    <div class="brand">NYC <span>Building Watch</span></div>
+    <div class="brand-note">STRUCTURAL SAFETY. FREE WARNINGS.</div>
     <div class="header-actions"><button id="show-case">⚑ Flatbush case</button><button id="go-saved" class="primary" disabled>My building ↗</button></div>
   </header>
+  <div id="address-search" class="address-search"></div>
   <nav class="place-nav" aria-label="Explore a borough"></nav>
   <aside class="panel" aria-label="Building information">
     <div id="intro" class="panel-section">
-      <div class="eyebrow">A city worth knowing</div><h1>Every building<br>has a story.</h1>
-      <p>Explore New York in 3D. Pick a building to see its model profile and make it yours.</p>
-      <ol class="steps"><li>Choose a borough to explore.</li><li>Click a nearby building.</li><li>Save it for your next visit.</li></ol>
-      <button class="case-button" id="intro-case"><b>⚑ 1321 Flatbush Avenue</b><span>${hpd.open} open HPD violations · view case →</span></button>
-      <p>One verified case is included. Other buildings have not been assessed.</p>
+      <div class="eyebrow">Know what is happening nearby</div><h1>Your building.<br>Your neighbors.</h1>
+      <p>A simpler city map focused on structural warning signs: façade conditions, vacate orders, stop-work orders, and construction next door.</p>
+      <ol class="steps"><li>Pick a building in any borough.</li><li>Watch it for your next visit.</li><li>Prepare a neighbor report.</li></ol>
+      <p class="notice">Search an NYC address or select a building for official records. Continuous monitoring, notifications, and city filing are not connected.</p>
+      <button class="case-button" id="intro-case"><b>⚑ 1321 Flatbush Avenue</b><span>Documented collapse · retrospective case →</span></button>
+      <p>One matched historical case is included. An unflagged building has not been assessed.</p>
     </div>
     <div id="profile" hidden>
-      <section class="panel-section">
+      <section class="panel-section" id="model-profile">
         <div class="profile-head"><div class="eyebrow">Selected building</div><button id="clear-selection" class="icon-button" aria-label="Clear building selection">×</button></div>
         <h1 id="building-title"></h1><div id="building-location" class="coordinates"></div>
+        <div id="review-rating" aria-label="Record review priority"></div>
         <dl class="fact-grid"><div><dt>Modeled height</dt><dd id="height"></dd></div><div><dt>Modeled floors</dt><dd id="floors"></dd></div><div><dt>Footprint area</dt><dd id="area"></dd></div><div><dt>Dataset release</dt><dd><small>${DATASET_VERSION}</small></dd></div></dl>
         <p>Model attributes, which may be estimated. The 3D model may differ from present conditions.</p>
         <div class="model-id" id="model-id"></div>
-        <button class="primary wide" id="save-building" style="margin-top:18px">Save as my building</button>
+        <button class="primary wide" id="save-building" style="margin-top:18px">Watch this building</button>
         <p id="storage-note" class="notice" hidden>Saving is unavailable in this browser. You can still explore and inspect buildings.</p>
       </section>
-      <section class="panel-section" id="no-safety"><div class="eyebrow">Safety records</div><p>Not connected for this building. An unflagged building has not been assessed.</p></section>
+      <section class="panel-section" id="structural-profile">
+        <div class="eyebrow">Structural warning signs</div>
+        <dl class="signal-list"><div><dt>Façade inspections</dt><dd>Not connected</dd></div><div><dt>Vacate orders</dt><dd>Not connected</dd></div><div><dt>Stop-work orders</dt><dd>Not connected</dd></div><div><dt>Nearby construction permits</dt><dd id="adjacent-status">Not connected</dd></div></dl>
+        <p id="no-safety">No live records are connected. Unknown does not mean safe.</p>
+        <button id="open-report" class="wide">Report a concern</button>
+      </section>
+      <section class="panel-section" id="live-profile" hidden></section>
       <section class="panel-section danger-section" id="case-profile" hidden>
-        <div class="risk-label">⚑ ${flagActive ? 'RED FLAG · REVIEW RECORDS' : 'CURATED CASE'}</div>
+        <div class="risk-label">⚑ DOCUMENTED COLLAPSE · HISTORICAL</div>
+        <h2>1321 Flatbush Avenue</h2><p>Collapse reported November 11, 2026. This is a retrospective case, not a warning generated before the incident.</p>
+        <div class="eyebrow">Housing record context</div>
         <div class="risk-number"><b>${hpd.open}</b><span>open HPD<br>housing violations</span></div>
         <p>Official snapshot · ${snapshotDate}<br>${hpd.total} total records · ${hpd.closed} closed</p>
         <p id="class-summary"></p>
-        <p class="notice">Demo review rule: 50+ open HPD violations. This flags a need to review records; it is not a structural safety assessment or a prediction of collapse.</p>
+        <p class="notice">The 98 HPD records include housing conditions. This count does not establish structural risk and does not determine this case flag.</p>
         <p>BIN <b>${FLATBUSH_CASE.bin}</b> · BBL ${FLATBUSH_CASE.bbl}<br>Matched to the official NYC building footprint.</p>
         <details><summary>View the ${hpd.open} open violation records</summary><ol class="record-list" id="violation-records"></ol></details>
         <details><summary>Incident & adjacent-site history</summary>
@@ -61,14 +80,33 @@ const template = `
         </details>
         <details><summary>Sources & matching evidence</summary><ul class="sources" id="case-sources"></ul><p>Gothamist's November 12 report, supplied by you, also reports 98 open housing violations before the collapse. Reader comments are excluded from this profile.</p></details>
       </section>
+      <section class="panel-section" id="report-section" hidden>
+        <div class="profile-head"><div class="eyebrow">Neighbor report · local draft</div><button id="close-report" class="icon-button" aria-label="Close report">×</button></div>
+        <h2>Something looks wrong?</h2>
+        <p>Describe what you can see from a safe location. This draft is not sent to the city or other residents.</p>
+        <p class="notice">For immediate danger or falling debris, call 911. For other structural concerns, call 311. <a href="https://portal.311.nyc.gov/article/?kanumber=KA-01918" target="_blank" rel="noopener noreferrer">NYC311 guidance ↗</a></p>
+        <form id="neighbor-report">
+          <label for="report-address">Street address / exact location</label><input id="report-address" maxlength="200" required placeholder="Confirm the street address">
+          <label for="report-type">Observed concern</label><select id="report-type"><option>Crack or bulging wall</option><option>Loose façade or falling material</option><option>Shaking or leaning</option><option>Nearby construction / demolition</option><option>Other structural concern</option></select>
+          <label for="report-description">What did you observe?</label><textarea id="report-description" rows="3" maxlength="2000" required placeholder="Where is it, and when did you notice it?"></textarea>
+          <label for="report-photo">Photo (optional, JPEG / PNG / WebP, up to 5 MB)</label><input id="report-photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="report-photo-preview" alt="Your selected report photo" hidden>
+          <p id="report-feedback" role="status" aria-live="polite"></p>
+          <button class="primary wide" type="submit">Download report draft</button>
+          <button class="text-button" type="button" id="clear-report">Clear draft and photo</button>
+        </form>
+      </section>
     </div>
-    <section class="panel-section" id="saved-section" hidden><div class="eyebrow">Saved in this browser</div><p id="saved-summary"></p><button id="return-saved" class="wide">Go to my building ↗</button><button id="remove-saved" class="text-button">Remove saved building</button></section>
+    <section class="panel-section" id="saved-section" hidden><div class="eyebrow">Watching · saved in this browser</div><p id="saved-summary"></p><button id="return-saved" class="wide">Go to my building ↗</button>
+      <div class="watch-card"><b>Safety warnings stay free.</b><p>Watchlist saved locally. Live alerts are not active.</p><button id="preview-alert" class="wide">Preview a sample alert</button>
+        <div id="sample-alert" hidden role="status"><span class="eyebrow">Sample only · fictional event</span><p>A new stop-work order was recorded near your watched building. Review the source record and affected property.</p><p>This demonstrates a future alert. No new order was detected and no notification was sent.</p></div>
+      </div><button id="remove-saved" class="text-button">Stop watching / remove saved building</button></section>
   </aside>
-  <div class="map-caption"><b id="place-caption">Lower Manhattan</b><span>New York City / 3D explorer</span></div>
-  <div class="map-tools"><button id="reset-view">↺ Reset view</button><button id="toggle-guide" aria-expanded="true">Controls</button></div>
+  <div class="map-caption"><b id="place-caption">Lower Manhattan</b><span>Simple city view / five boroughs</span></div>
+  <div class="map-tools"><button id="reset-view">↺ Reset view</button><button id="toggle-guide" aria-expanded="true">Controls</button><button id="toggle-panel" aria-expanded="false">Building details</button><label class="quality-control">Graphics <select id="quality-select" aria-label="Graphics quality"><option value="low">Low GPU</option><option value="balanced">Balanced</option></select></label><a href="/?view=records">Records only</a></div>
   <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><span id="status-text">Loading buildings…</span><button id="retry-assets" hidden>Retry</button></div>
   <div class="attribution"><span id="controls-guide">Drag to orbit · Right-drag to pan · Scroll to zoom · Esc to clear<br></span><a href="https://github.com/mkturkcan/valdrada" target="_blank" rel="noopener noreferrer">Valdrada</a> · NYC Open Data · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><br><a href="/explorer-credits.html" target="_blank" rel="noopener noreferrer">Data & asset credits</a> · <a href="/?mode=simulation">Original simulator</a></div>
-  <button id="case-pin" aria-label="Open 1321 Flatbush Avenue flagged profile">⚑ ${hpd.open} open · 1321 Flatbush Ave</button>
+  <button id="case-pin" aria-label="Open 1321 Flatbush Avenue flagged profile">D · Red flag · 1321 Flatbush Ave</button>
 `;
 
 export function createExplorer({ engine, streamer }) {
@@ -89,8 +127,43 @@ export function createExplorer({ engine, streamer }) {
   const caseMaterial = new THREE.MeshBasicMaterial({ color: 0xff5044, transparent: true, opacity: .52, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   let selected = null, selectionMesh = null, caseMesh = null, caseRecord = null, saved = null;
   let pending = null, pendingSince = 0, pointer = null, lastStatus = 0, toast = '', toastUntil = 0;
+  let pendingOfficial = null, addressController = null, addressGeneration = 0;
+  const labels = new Map();
   let storageAvailable = true, locationName = 'Lower Manhattan', activeBorough = 'Manhattan';
   const notify = (message, duration = 6000) => { toast = message; toastUntil = performance.now() + duration; lastStatus = 0; };
+  const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'),
+    onRetry: () => connection.retry(), onRating: rating => {
+      const colors = { U: '#92b8c3', A: '#b1c7d0', B: '#e2c173', C: '#f6a453', D: '#ff7365', E: '#ff395a' };
+      selectionMaterial.color.set(colors[rating.code] || colors.U);
+      engine.invalidate?.();
+    } });
+  const connection = createBuildingConnection({ nearby: getNearbyWork,
+    onState: state => {
+      livePanel.render(state);
+      if (selected && state.identity?.modelMatched && state.adjacency) {
+        const nearby = state.adjacency;
+        $('adjacent-status').textContent = nearby.status === 'loading' ? 'Checking nearby permits…'
+          : nearby.status === 'ok' ? `${nearby.items.length} nearby permits · 100 m`
+          : nearby.status === 'partial' ? `${nearby.items.length} permits · partial coverage` : 'Lookup unavailable';
+      }
+    },
+    onIdentity: identity => {
+      if (selected && identity.modelMatched) {
+        labels.set(selected.id, identity.label);
+        $('building-title').textContent = identity.label;
+        renderSaved();
+      }
+    },
+  });
+  createAddressSearch({ container: $('address-search'), onSelect: openAddress });
+  setupMobileUI(root);
+  $('quality-select').value = document.body.dataset.quality || 'balanced';
+  $('quality-select').onchange = event => {
+    const url = new URL(location.href);
+    for (const key of ['near', 'macro', 'pr', 'sm', 'noshadow']) url.searchParams.delete(key);
+    url.searchParams.set('quality', event.target.value);
+    location.assign(url);
+  };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     saved = parseSavedBuilding(raw);
@@ -128,13 +201,23 @@ export function createExplorer({ engine, streamer }) {
     $('saved-section').hidden = !saved;
     $('storage-note').hidden = storageAvailable;
     $('go-saved').disabled = !saved;
-    $('saved-summary').textContent = saved?.id === FLATBUSH_CASE.modelId ? FLATBUSH_CASE.address : saved ? `Building ${saved.recordIndex + 1} · tile ${saved.tileKey}` : '';
+    $('saved-summary').textContent = saved?.id === FLATBUSH_CASE.modelId ? FLATBUSH_CASE.address : saved ? labels.get(saved.id) || `Building ${saved.recordIndex + 1} · tile ${saved.tileKey}` : '';
     $('save-building').disabled = !storageAvailable || selected?.id === saved?.id;
-    $('save-building').textContent = selected?.id === saved?.id ? '✓ Saved as my building' : saved ? 'Replace my saved building' : 'Save as my building';
+    $('save-building').textContent = selected?.id === saved?.id ? '✓ Watching this building' : saved ? 'Watch this building instead' : 'Watch this building';
   }
-  function select(record) {
+  function select(record, options = {}) {
+    addressController?.abort(); addressGeneration++; pendingOfficial = null;
+    connection.clear();
+    if (selected?.id !== record?.id) {
+      resetReport();
+      root.querySelector('.panel').scrollTop = 0;
+    }
     pending = null; selected = record; clearHighlight();
     $('intro').hidden = !!record; $('profile').hidden = !record;
+    $('model-profile').hidden = false;
+    $('structural-profile').hidden = false;
+    root.dataset.hasSelection = String(!!record);
+    if (record) root.dataset.panelExpanded = 'true';
     if (!record) { renderSaved(); return; }
     const matchedCase = caseForBuilding(record);
     $('building-title').textContent = matchedCase ? matchedCase.address : `Building ${record.recordIndex + 1}`;
@@ -143,9 +226,75 @@ export function createExplorer({ engine, streamer }) {
     $('floors').textContent = record.floors === null ? 'Unknown' : format.format(record.floors);
     $('area').textContent = `${format.format(record.footprintArea)} m²`;
     $('model-id').textContent = `Model ID · ${record.id}`;
-    $('case-profile').hidden = !matchedCase; $('no-safety').hidden = !!matchedCase;
+    $('case-profile').hidden = !matchedCase;
+    $('live-profile').hidden = false;
+    $('adjacent-status').textContent = 'Awaiting verified building';
+    $('no-safety').textContent = 'Nearby permits are context, not proof of active or unsafe work. Current façade condition and active vacate/stop-work order feeds are not connected. Unknown does not mean safe.';
     selectionMesh = highlight(record, matchedCase && flagActive ? caseMaterial : selectionMaterial);
     renderSaved();
+    if (matchedCase) {
+      // Fetch current records separately from the dated HPD/news case snapshot.
+      const ring = [...FLATBUSH_CASE.officialFootprint, FLATBUSH_CASE.officialFootprint[0]];
+      void connection.selectModel(record, { official: {
+        bin: FLATBUSH_CASE.bin, bbl: FLATBUSH_CASE.bbl,
+        geometry: { type: 'Polygon', coordinates: [ring] },
+      }, label: FLATBUSH_CASE.address });
+    } else void connection.selectModel(record, options);
+  }
+  async function openAddress(address) {
+    select(null);
+    root.querySelector('.panel').scrollTop = 0;
+    const generation = ++addressGeneration;
+    addressController = new AbortController();
+    const signal = addressController.signal;
+    $('intro').hidden = true; $('profile').hidden = false; $('model-profile').hidden = true;
+    $('structural-profile').hidden = true; $('case-profile').hidden = true; $('live-profile').hidden = false;
+    root.dataset.panelExpanded = 'true'; root.dataset.hasSelection = 'true';
+    setPlace(address.label || `NYC building ${address.bin}`, '');
+    if (!/^[1-5]\d{6}$/.test(String(address.bin || ''))) {
+      if (Number.isFinite(address.lon) && Number.isFinite(address.lat)) moveTo(...project(address.lon, address.lat), 15, true);
+      livePanel.render({ status: 'unverified', identity: { ...address, bin: null, modelMatched: false }, records: null,
+        message: 'NYC address found, but its search result has no verified building BIN. No building records or safety flag have been attached.' });
+      notify('Address located. A verified building identity is unavailable; choose a model to check its footprint.', 12000);
+      return;
+    }
+    void connection.connectIdentity(address);
+    notify('Finding this building in the 3D map…');
+    try {
+      const footprints = await getFootprintsByBin(address.bin, { signal });
+      if (signal.aborted || generation !== addressGeneration) return;
+      // A BIN can have several footprints. Only use an address point contained in
+      // exactly one candidate; never choose the nearest neighboring structure.
+      const official = selectAddressFootprint(footprints, address.lon, address.lat);
+      const point = official && officialInteriorPoint(official);
+      if (!point) {
+        if (Number.isFinite(address.lon) && Number.isFinite(address.lat)) moveTo(...project(address.lon, address.lat), 15, true);
+        notify('Official records are available, but no unique footprint could be placed in the 3D model.', 12000);
+        return;
+      }
+      pendingOfficial = { official, address, point, tileKey: tileId(...point), since: performance.now() };
+      moveTo(...point, 15, true);
+      resolveOfficial();
+    } catch (error) {
+      if (!signal.aborted && generation === addressGeneration) notify('The map footprint could not load. Records remain available separately; retry the address search to locate it.', 12000);
+    }
+  }
+  function resolveOfficial() {
+    if (!pendingOfficial) return;
+    const target = pendingOfficial;
+    // A partially loaded block must not hide another plausible matching model.
+    if (!picker.tiles.has(target.tileKey) || streamer.outstanding || streamer.fetching || streamer.queue.length) return;
+    const records = [...picker.tiles.values()].flatMap(tile => [...tile.records.values()]);
+    const match = matchModelBuilding(target.official, records);
+    pendingOfficial = null;
+    if (match.status !== 'matched') {
+      notify(match.status === 'ambiguous' ? 'Several model buildings match. Official records are shown without attaching them to a model.'
+        : 'Address found. This dataset has no matching 3D building; official records are still available.', 14000);
+      return;
+    }
+    const record = match.record;
+    moveTo(record.x, record.z, record.height, true, record.baseY);
+    select(record, { official: target.official, label: target.address.label });
   }
   function setPlace(name, borough) {
     locationName = name; activeBorough = borough;
@@ -198,12 +347,65 @@ export function createExplorer({ engine, streamer }) {
   $('save-building').onclick = () => {
     if (!selected) return;
     const data = parseSavedBuilding(JSON.stringify(selected));
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); saved = data; renderSaved(); notify('Saved in this browser. Use “My building” to return.'); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); saved = data; renderSaved(); $('sample-alert').hidden = true; notify('Watching in this browser. Live alerts are not connected yet.'); }
     catch { storageAvailable = false; renderSaved(); notify('Your browser could not save this building. Nothing was overwritten.', 10000); }
   };
   $('remove-saved').onclick = () => {
-    try { localStorage.removeItem(STORAGE_KEY); saved = null; renderSaved(); notify('Saved building removed.'); }
+    try { localStorage.removeItem(STORAGE_KEY); saved = null; $('sample-alert').hidden = true; renderSaved(); notify('Saved building removed.'); }
     catch { notify('Your browser could not remove the saved building.', 10000); }
+  };
+  let reportPhoto = null, reportPhotoUrl = null, photoVersion = 0;
+  function resetReport() {
+    photoVersion++;
+    reportPhoto = null;
+    if (reportPhotoUrl) URL.revokeObjectURL(reportPhotoUrl);
+    reportPhotoUrl = null;
+    $('neighbor-report').reset();
+    $('report-photo-preview').hidden = true; $('report-photo-preview').removeAttribute('src');
+    $('report-feedback').textContent = ''; $('report-section').hidden = true;
+  }
+  $('preview-alert').onclick = () => { $('sample-alert').hidden = !$('sample-alert').hidden; };
+  $('open-report').onclick = () => {
+    $('report-section').hidden = false;
+    if (!$('report-address').value && caseForBuilding(selected)) $('report-address').value = FLATBUSH_CASE.address + ', Brooklyn';
+    $('report-section').scrollIntoView({ block: 'nearest' }); $('report-address').focus();
+  };
+  $('close-report').onclick = () => { $('report-section').hidden = true; };
+  $('clear-report').onclick = () => { resetReport(); $('report-section').hidden = false; $('report-feedback').textContent = 'Draft and photo cleared.'; };
+  $('report-photo').onchange = async event => {
+    const version = ++photoVersion;
+    reportPhoto = null;
+    if (reportPhotoUrl) URL.revokeObjectURL(reportPhotoUrl);
+    reportPhotoUrl = null; $('report-photo-preview').hidden = true; $('report-photo-preview').removeAttribute('src');
+    const file = event.target.files[0];
+    $('report-feedback').textContent = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      event.target.value = ''; $('report-feedback').textContent = 'Choose a JPEG, PNG, or WebP photo smaller than 5 MB.'; return;
+    }
+    $('report-feedback').textContent = 'Reading photo…';
+    try {
+      const dataUrl = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+      if (version !== photoVersion) return;
+      reportPhoto = { name: file.name, type: file.type, dataUrl };
+      reportPhotoUrl = URL.createObjectURL(file); $('report-photo-preview').src = reportPhotoUrl; $('report-photo-preview').hidden = false;
+      $('report-feedback').textContent = 'Photo attached locally. Nothing has been uploaded.';
+    } catch { if (version === photoVersion) $('report-feedback').textContent = 'The photo could not be read. Choose another file.'; }
+  };
+  $('neighbor-report').onsubmit = event => {
+    event.preventDefault();
+    if (!selected) return;
+    if ($('report-photo').files.length && !reportPhoto) { $('report-feedback').textContent = 'Wait for the photo to finish loading, or remove it.'; return; }
+    const draft = { status: 'LOCAL DRAFT — NOT FILED WITH NYC OR SENT TO RESIDENTS', createdAt: new Date().toISOString(),
+      modelId: selected.id, longitude: selected.longitude, latitude: selected.latitude,
+      addressProvidedByResident: $('report-address').value.trim(), concern: $('report-type').value,
+      description: $('report-description').value.trim(), photo: reportPhoto,
+      reportingGuidance: 'https://portal.311.nyc.gov/article/?kanumber=KA-01918' };
+    if (!draft.addressProvidedByResident || !draft.description) { $('report-feedback').textContent = 'Add the location and a description before downloading.'; return; }
+    const download = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = download; link.download = 'building-concern-draft.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(download), 1000);
+    $('report-feedback').textContent = 'Draft downloaded. It has not been filed with NYC or shared with neighbors. Use the NYC311 guidance above to report the concern.';
   };
   $('reset-view').onclick = () => visitBorough(BOROUGHS[0]);
   $('toggle-guide').onclick = () => { const guide = $('controls-guide'); guide.hidden = !guide.hidden; $('toggle-guide').setAttribute('aria-expanded', String(!guide.hidden)); };
@@ -211,15 +413,20 @@ export function createExplorer({ engine, streamer }) {
     if (streamer.failures?.size) { streamer.retryFailures(); pendingSince = performance.now(); notify('Retrying city tiles…'); }
     else location.reload();
   };
+  const activePointers = new Set();
   canvas.addEventListener('pointerdown', event => {
+    activePointers.add(event.pointerId);
+    if (pendingOfficial) { addressController?.abort(); addressGeneration++; pendingOfficial = null; notify('Building navigation cancelled.'); }
     if (pending) { pending = null; notify('Building navigation cancelled.'); }
+    if (activePointers.size > 1) { pointer = null; return; }
     pointer = { button: event.button, x: event.clientX, y: event.clientY, dragged: false, id: event.pointerId };
   });
   canvas.addEventListener('pointermove', event => {
     if (pointer && Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) > 5) pointer.dragged = true;
   });
-  canvas.addEventListener('pointercancel', () => { pointer = null; });
+  canvas.addEventListener('pointercancel', event => { activePointers.delete(event.pointerId); pointer = null; });
   canvas.addEventListener('pointerup', event => {
+    activePointers.delete(event.pointerId);
     if (event.pointerId !== pointer?.id) return;
     const click = isClick(pointer, event); pointer = null;
     if (!click) return;
@@ -228,7 +435,7 @@ export function createExplorer({ engine, streamer }) {
     select(record);
     if (!record) notify('No nearby building selected. Pan closer to bring distant buildings into detail.', 4000);
   });
-  window.addEventListener('keydown', event => { if (event.code === 'Escape') select(null); });
+  window.addEventListener('keydown', event => { if (event.code === 'Escape' && !event.target.closest('input, textarea, select, [role="combobox"]')) select(null); });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault(); notify('The graphics context was lost. Reload to restore the city.', Infinity); $('retry-assets').hidden = false;
   });
@@ -255,6 +462,13 @@ export function createExplorer({ engine, streamer }) {
   const projected = new THREE.Vector3();
   function update(dt) {
     controls.update(dt);
+    if (pendingOfficial) {
+      resolveOfficial();
+      if (pendingOfficial && performance.now() - pendingOfficial.since > 30000) {
+        pendingOfficial = null;
+        notify('The 3D building has not loaded. Official records remain available; retry the address after the map finishes loading.', 12000);
+      }
+    }
     // Ground-plane pan keeps the orbital target above ground and within the NYC dataset's extent.
     controls.target.x = THREE.MathUtils.clamp(controls.target.x, -28000, 26000);
     controls.target.z = THREE.MathUtils.clamp(controls.target.z, -18000, 36000);
@@ -283,8 +497,10 @@ export function createExplorer({ engine, streamer }) {
     return { x: controls.target.x, y: camera.position.y, z: controls.target.z };
   }
   renderSaved(); visitBorough(BOROUGHS[0]);
+  const requestedBin = new URLSearchParams(location.search).get('bin');
+  if (/^[1-5]\d{6}$/.test(requestedBin || '')) void openAddress({ bin: requestedBin, label: `NYC building ${requestedBin}` });
   // Read-only browser diagnostics used by the local verification harness.
-  window.__BUILDING_EXPLORER = { picker, controls, camera, streamer, select, showCase, visitBorough,
+  window.__BUILDING_EXPLORER = { picker, controls, camera, streamer, select, showCase, visitBorough, openAddress, connection,
     get selected() { return selected; }, get saved() { return saved; }, get pending() { return pending; },
     stats: () => ({ buildings: picker.count, tiles: picker.tiles.size, selected: selected?.id || null, saved: saved?.id || null, place: locationName, borough: activeBorough }) };
   return { update, speedText: () => 'Building explorer' };

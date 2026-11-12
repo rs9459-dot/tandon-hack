@@ -1,0 +1,56 @@
+/* Signal board: black street-sign panel, white type, one coloured letter per kind of record. */
+#explorer .sb-board, #explorer .sb-pins {
+  --sb-black: #111;
+  --sb-rule: #444;
+  --sb-red: #ee352e;
+  --sb-orange: #ff6319;
+  --sb-yellow: #fccc0a;
+  --sb-blue: #0039a6;
+  --sb-grey: #6d6e71;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+#explorer .sb-board {
+  position: absolute; z-index: 2;
+  left: 24px; top: var(--sb-top, 170px);
+  width: 340px; max-height: calc(100dvh - var(--sb-top, 170px) - 150px);
+  overflow-y: auto; pointer-events: auto;
+  background: var(--sb-black); color: #fff;
+  box-shadow: 0 10px 28px #0007;
+}
+#explorer .sb-sign { padding: 11px 14px 12px; border-top: 5px solid #fff; }
+#explorer .sb-title { display: block; font-size: 20px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+#explorer .sb-sub { display: block; margin-top: 3px; font-size: 12px; color: #c9c9c9; }
+
+#explorer .sb-row {
+  display: grid; grid-template-columns: 32px 1fr auto; gap: 11px; align-items: center;
+  width: 100%; min-height: 52px; padding: 8px 14px;
+  border: 0; border-top: 1px solid var(--sb-rule); border-radius: 0;
+  background: var(--sb-black); color: #fff;
+  font: 700 15px/1.2 inherit; text-align: left; cursor: pointer;
+}
+#explorer .sb-row:hover, #explorer .sb-row:focus-visible { background: #222; }
+#explorer .sb-row:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+#explorer .sb-row em { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; font-style: normal; color: #c9c9c9; }
+#explorer .sb-arrow { font-size: 20px; line-height: 1; }
+
+#explorer .sb-bullet {
+  display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  font: 700 17px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; font-style: normal;
+  color: #fff; background: var(--sb-grey);
+}
+#explorer .sb-bullet[data-tone="red"] { background: var(--sb-red); }
+#explorer .sb-bullet[data-tone="orange"] { background: var(--sb-orange); }
+#explorer .sb-bullet[data-tone="yellow"] { background: var(--sb-yellow); color: #111; }
+#explorer .sb-bullet[data-tone="blue"] { background: var(--sb-blue); }
+
+#explorer .sb-pins { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+#explorer .sb-pins .sb-bullet { position: absolute; left: 0; top: 0; box-shadow: 0 0 0 2px #fff, 0 3px 8px #0009; will-change: transform; }
+
+/* Phone: the top is taken by search and boroughs, so the board docks at the bottom above the map tools. */
+@media (max-width: 720px) {
+  #explorer .sb-board { left: 8px; right: 8px; top: auto; bottom: calc(146px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 34dvh; }
+  #explorer[data-panel-expanded="true"] .sb-board { display: none; }
+  #explorer .sb-title { font-size: 17px; }
+  #explorer .sb-row { min-height: 48px; padding: 6px 12px; font-size: 14px; }
+}

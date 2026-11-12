@@ -1360,15 +1360,16 @@ class DepthNear {
 
 export class Engine {
   constructor(el, opts = {}) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-    // LITE15 (the light showcase build): ?pr= caps the pixel ratio (default 1.6), ?sm= sets the near shadow map
     const LQ = new URLSearchParams(location.search);
+    this.explorerLow = LQ.get('explorer') === '1' && LQ.get('quality') === 'low';
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: this.explorerLow ? 'low-power' : 'high-performance' });
+    // LITE15 (the light showcase build): ?pr= caps the pixel ratio (default 1.6), ?sm= sets the near shadow map
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, Number(LQ.get('pr')) || 1.6));
     this.renderer.setSize(innerWidth, innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.74;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !this.explorerLow;
     // PCFSoftShadowMap is deprecated in current three (falls back to PCF with a
     // console warning) — request PCF explicitly and soften via shadow.radius
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1655,11 +1656,14 @@ export class Engine {
     this.frames = 0;
     this.fps = 60;
     this._fpsAcc = 0; this._fpsN = 0;
+    // Low quality draws directly with tone mapping. Keep the shared weather controls,
+    // but release full-resolution postprocess targets that will never be rendered.
+    if (this.explorerLow) { this.composer.setPixelRatio(1); this.composer.setSize(1, 1); }
     addEventListener('resize', () => {
       this.camera.aspect = innerWidth / innerHeight;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(innerWidth, innerHeight);
-      this.composer.setSize(innerWidth, innerHeight);
+      this.composer.setSize(this.explorerLow ? 1 : innerWidth, this.explorerLow ? 1 : innerHeight);
       this.grade.uniforms.uTexel.value.set(1 / innerWidth, 1 / innerHeight);
     });
     // IDLE NAP (src/api/bridge.js sets idleNap): a synchronous-mode API server between ticks has nothing moving, so
@@ -1668,6 +1672,12 @@ export class Engine {
     let napT = 0;
     const arm = () => { napT = 0; requestAnimationFrame(loop); };
     this.wake = () => { if (napT) { clearTimeout(napT); arm(); } };
+    let lastLowFrame = 0, lastInteraction = performance.now();
+    if (this.explorerLow) {
+      const interact = () => { lastInteraction = performance.now(); this.wake(); };
+      for (const name of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'visibilitychange'])
+        addEventListener(name, interact, { passive: true });
+    }
     const loop = () => {
       const nap = this.idleNap ? this.idleNap() : 0;
       if (nap > 0) napT = setTimeout(arm, nap);
@@ -1675,6 +1685,14 @@ export class Engine {
       // FR28: a recorder that drives the frames itself (main.js __REC_FRAME) keeps this loop alive but draws nothing here,
       // so no idle frame competes with its own on the GPU
       if (this.externalDrive) return;
+      if (this.explorerLow) {
+        if (document.hidden) return;
+        const now = performance.now();
+        const busy = this.holdDraw || !this.explorerIdle?.();
+        const interval = busy || now - lastInteraction < 2000 ? 1000 / 30 : 125;
+        if (now - lastLowFrame < interval - 1) return;
+        lastLowFrame = now;
+      }
       frameBody();
     };
     // one frame: the sim hook, the temporal bookkeeping, the render, the capture/grab, the exposure meter
@@ -1706,12 +1724,12 @@ export class Engine {
       if (this._probeNext) { const go = this._probeNext; this._probeNext = null; go(); }   // PS29: the capture's next face
       if ((warmP ? this.frames % 24 === 12 : this.frames % 150 === 40) && !this._probeBusy && this.probeGoal > 0) this._updateProbe();
       if (this._probeHas) this.probeOn = Math.min(1, this.probeOn + dt * 0.7);
-      if (this.dp37 && !this.segRender && !this.gtRaw) this.dp37.apply(this.camera, this.scene, this.groundAt);   // DP37
+      if (this.dp37 && !this.segRender && !this.gtRaw && !this.explorerLow) this.dp37.apply(this.camera, this.scene, this.groundAt);   // DP37
       // TAA jitter + deep accumulation ONLY while the camera is (near) still —
       // that is when facade pixelation shows; in motion we drop to a light
       // temporal blend + SMAA, which kills both visible jitter shake and the
       // reprojection ghosting a motion-vector-less TAA cannot avoid
-      {
+      if (!this.explorerLow) {
         this._pp = this._pp || new THREE.Vector3();
         this._pq = this._pq || new THREE.Quaternion();
         const dp = this._pp.distanceTo(this.camera.position);
@@ -1753,6 +1771,8 @@ export class Engine {
         // pass owns the whole frame — flat id/class/depth materials straight to
         // the screen, no composer, so labels carry no AA, bloom or haze.
         this.segRender();
+      } else if (this.explorerLow) {
+        this.renderer.render(this.scene, this.camera);
       } else if (this.gtRaw) {
         const tm = this.renderer.toneMapping;
         this.renderer.toneMapping = THREE.NoToneMapping;
@@ -1796,7 +1816,7 @@ export class Engine {
         this.profRender.f += rawDt * 1000;
         this.profRender.n++;
       }
-      if (this.frames % 8 === 3 && !this._meterBusy) this._meterExposure(dt);
+      if (!this.explorerLow && this.frames % 8 === 3 && !this._meterBusy) this._meterExposure(dt);
       this.frames++;
     };
     this.frameBody = frameBody;   // FR28
@@ -1959,6 +1979,7 @@ export class Engine {
     this._probeWarm = 0;
   }
   async setLUT(name) {
+    if (this.explorerLow) return;
     if (!name || name === 'none') { if (this.lut) this.lut.enabled = false; return; }
     if (!this.lut) {
       const { LUTPass } = await import('three/addons/postprocessing/LUTPass.js');

@@ -1,0 +1,118 @@
+import * as defaultApi from './nyc-api.js';
+import { interiorPoint, officialInteriorPoint, matchFootprints } from './identity.js';
+import { unproject } from '../shared/geo.js';
+
+// Each selection owns its requests. Even APIs that finish after abort cannot
+// publish a previous building's records into the current profile.
+export function createBuildingConnection({ onState, onIdentity = () => {}, api = defaultApi, nearby = null }) {
+  let generation = 0, controller = null, last = null;
+  let state = { status: 'idle', identity: null, records: null };
+  const publish = next => { state = { ...state, ...next }; onState(state); };
+  function begin() {
+    controller?.abort(); controller = new AbortController();
+    const id = ++generation;
+    state = { status: 'loading', identity: null, records: null, message: '' };
+    onState(state);
+    return { signal: controller.signal, current: () => id === generation && !controller.signal.aborted };
+  }
+  async function loadRecords(identity, request, { force = false } = {}) {
+    if (!request.current()) return;
+    publish({ status: 'matched', identity, loadingRecords: true });
+    onIdentity(identity);
+    if (nearby) void loadNearby(identity, request, force);
+    try {
+      const records = await api.getBuildingRecords(identity.bin, { signal: request.signal, force: force === true });
+      if (request.current()) {
+        if (String(records?.bin) !== String(identity.bin)) throw new Error('Records belong to a different building');
+        publish({ records, loadingRecords: false });
+      }
+    } catch (error) {
+      if (request.current()) publish({ loadingRecords: false, message: 'Records could not be retrieved. Try again.', recordsError: true });
+    }
+  }
+  async function loadNearby(identity, request, force) {
+    publish({ adjacency: { bin: identity.bin, status: 'loading', items: [] } });
+    try {
+      let longitude = identity.lon, latitude = identity.lat;
+      if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
+        let point = officialInteriorPoint(identity);
+        if (!point && api.getFootprintsByBin) {
+          const footprints = await api.getFootprintsByBin(identity.bin, { signal: request.signal });
+          if (!request.current()) return;
+          if (footprints.length === 1) point = officialInteriorPoint(footprints[0]);
+        }
+        if (!point) throw new Error('A unique lookup location is unavailable.');
+        [longitude, latitude] = unproject(...point);
+      }
+      const adjacency = await nearby({ bin: identity.bin, longitude, latitude }, { signal: request.signal, force });
+      if (!request.current()) return;
+      if (String(adjacency.bin) !== String(identity.bin)) throw new Error('Nearby lookup belongs to another property.');
+      publish({ adjacency });
+    } catch (error) {
+      if (request.current()) publish({ adjacency: { bin: identity.bin, status: 'error', items: [], caveats: [error.message] } });
+    }
+  }
+  async function selectModel(record, options = {}) {
+    last = { kind: 'model', record, options };
+    const request = begin();
+    try {
+      let official = options.official;
+      // Search navigation is not proof that the selected geometry is this BIN.
+      if (official && matchFootprints(record, [official]).status !== 'matched') {
+        publish({ status: 'unmatched', message: 'The searched address does not reliably match this model footprint. Records have not been attached.' });
+        return;
+      }
+      if (!official) {
+        const point = interiorPoint(record);
+        if (!point) { publish({ status: 'unmatched', message: 'This model footprint could not be matched to an official building.' }); return; }
+        const [lon, lat] = unproject(...point);
+        const footprints = await api.getFootprintsAt(lon, lat, { signal: request.signal });
+        if (!request.current()) return;
+        const match = matchFootprints(record, footprints);
+        if (match.status !== 'matched') {
+          publish({ status: 'unmatched', message: match.status === 'ambiguous'
+            ? 'Several official footprints match this model. Records have not been attached.'
+            : 'No reliable official footprint match was found. This model may differ from current NYC records.' });
+          return;
+        }
+        official = match.footprint;
+      }
+      if (!request.current()) return;
+      const identity = { ...official, label: options.label || `NYC building ${official.bin}`, modelMatched: true };
+      // Address is cosmetic; records can load even when reverse geocoding fails.
+      void loadRecords(identity, request, options);
+      if (!options.label && api.resolveAddress) {
+        try {
+          const point = interiorPoint(record), [lon, lat] = unproject(...point);
+          const address = await api.resolveAddress(official.bin, lon, lat, { signal: request.signal });
+          if (request.current() && address?.bin === official.bin) {
+            const updated = { ...state.identity, label: address.label };
+            publish({ identity: updated }); onIdentity(updated);
+          }
+        } catch { /* A validated BIN remains useful without an address label. */ }
+      }
+    } catch (error) {
+      if (request.current()) publish({ status: 'error', message: 'NYC building lookup is unavailable. Check your connection and retry.' });
+    }
+  }
+  function connectIdentity(identity, options = {}) {
+    last = { kind: 'identity', identity, options };
+    if (!/^[1-5]\d{6}$/.test(String(identity?.bin || ''))) {
+      begin();
+      publish({ status: 'unmatched', message: 'This address has no verified NYC building identifier. Building records have not been attached.' });
+      return Promise.resolve();
+    }
+    return loadRecords({ ...identity, modelMatched: false }, begin(), options);
+  }
+  function clear() {
+    controller?.abort(); generation++; last = null;
+    state = { status: 'idle', identity: null, records: null }; onState(state);
+  }
+  function retry() {
+    // An explicit user refresh must reach the source instead of serving the
+    // five-minute record cache. The validated building identity stays the same.
+    if (last?.kind === 'model') return selectModel(last.record, { ...last.options, force: true });
+    if (last?.kind === 'identity') return connectIdentity(last.identity, { ...last.options, force: true });
+  }
+  return { selectModel, connectIdentity, clear, retry, refresh: retry, get state() { return state; } };
+}
