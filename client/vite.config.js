@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lazyAssets } from './tools/lazyAssets.js';
 import { buildingSummaryApi } from './tools/buildingSummaryApi.js';
+import { releaseAssets } from './tools/releaseAssets.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -28,7 +29,10 @@ export default defineConfig(({ mode }) => {
   return {
   base: './',
   // tiles/models/textures missing from client/public are fetched from the pinned release on first request (tools/lazyAssets.js)
-  plugins: [buildingSummaryApi(), lazyAssets({ publicDir: path.resolve(here, 'public'), cacheDir: path.resolve(here, '../.cache') })],
+  // a production build with VALDRADA_ASSET_REVISION verifies and caches the banks from that release revision in the
+  // browser instead of shipping them (tools/releaseAssets.js, src/asset-source.js)
+  plugins: [buildingSummaryApi(), lazyAssets({ publicDir: path.resolve(here, 'public'), cacheDir: path.resolve(here, '../.cache') }),
+    releaseAssets({ publicDir: path.resolve(here, 'public'), cacheDir: path.resolve(here, '../.cache') })],
   resolve: {
     alias: { '@nyc': path.resolve(here, '../src') },
   },

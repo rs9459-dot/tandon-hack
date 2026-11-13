@@ -1,4 +1,9 @@
 // Apply explorer defaults before the renderer's modules read URL switches.
+import { installAssetSource, IMAGE_EXTENSIONS } from './asset-source.js';
+// A production build without bundled city banks reads them from its pinned release (#9); before any asset request.
+const assetSource = installAssetSource(typeof __ASSET_SOURCE__ === 'undefined' ? null : __ASSET_SOURCE__);
+// three.js decodes jpg/png through <img>, which bypasses fetch: point those at the release directly (CORS-enabled)
+const routeImages = manager => { if (assetSource) manager.setURLModifier(url => IMAGE_EXTENSIONS.test(url.split(/[?#]/)[0]) ? assetSource.urlFor(url) : url); };
 import { choosePerformanceProfile, performanceDefaults } from './explorer/performance.js';
 const url = new URL(location.href);
 const legacy = url.searchParams.get('mode') === 'simulation' || ['api', 'record', 'shot', 'play', 'showcase', 'fly'].some(k => url.searchParams.has(k));
@@ -72,12 +77,14 @@ if (!context) {
   else fail('This demo needs WebGL2. Enable browser hardware acceleration or use a WebGL2-capable browser.', false);
 } else if (explorer) {
   // Do not import the simulation graph, facade shaders, models or textures in the default viewer.
-  import('./explorer/lite.js').then(({ startLiteExplorer }) => startLiteExplorer(canvas, context))
+  (assetSource ? import('three').then(({ DefaultLoadingManager }) => routeImages(DefaultLoadingManager)) : Promise.resolve())
+    .then(() => import('./explorer/lite.js')).then(({ startLiteExplorer }) => startLiteExplorer(canvas, context))
     .then(() => import('./explorer/signal-board.js'))
     .catch(error => { console.error(error); fail('The map could not start. Check the city tiles and retry.'); });
 } else {
   context.getExtension('WEBGL_lose_context')?.loseContext();
   const { DefaultLoadingManager } = await import('three');
+  routeImages(DefaultLoadingManager);
   window.__CITY_ASSET_ERRORS = new Set();
   DefaultLoadingManager.onError = url => {
     window.__CITY_ASSET_ERRORS.add(url);

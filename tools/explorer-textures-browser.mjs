@@ -89,6 +89,9 @@ try {
   });
   await check('texture failure leaves procedural detail and retry restores the selected surface', async () => {
     await page.unroute('**/textures/*.jpg');
+    // A production build with a release asset source (src/asset-source.js) keeps verified textures in Cache Storage;
+    // drop them so the injected failure is actually reached (no-op in development builds).
+    await page.evaluate(async () => { if (globalThis.caches) for (const name of await caches.keys()) if (name.startsWith('valdrada-assets-')) await caches.delete(name); });
     await page.route('**/textures/*.jpg', route => route.fulfill({ status: 503, body: 'injected failure' }));
     await select(); await ready('texture-error');
     assert.equal(await page.locator('#building-detail-retry').isVisible(), true);
