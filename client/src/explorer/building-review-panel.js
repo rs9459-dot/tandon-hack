@@ -18,7 +18,12 @@ export function createBuildingReviewPanel({ review = reviewBuildingRecords, load
     const nextRecords = nextBin && String(state?.records?.bin) === nextBin ? state.records : null;
     loading = !!nextBin && !!state.loadingRecords;
     failed = !!nextBin && !!state.recordsError;
-    if (nextBin === bin && nextRecords === records) return;
+    // Manual paging clones the records object to update flags and the full list.
+    // Its retrieval timestamp still identifies the original source snapshot;
+    // preserve the independent automatic scan. Selection/refresh clears records
+    // before loading a snapshot, even if the clock yields the same timestamp.
+    const sameSnapshot = nextRecords && records && nextRecords.retrievedAt && nextRecords.retrievedAt === records.retrievedAt;
+    if (nextBin === bin && (nextRecords === records || sameSnapshot)) return;
     cancel(); bin = nextBin; records = nextRecords; snapshot = null;
     if (!records) return;
     const request = controller = new AbortController(), version = generation;

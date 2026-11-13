@@ -152,7 +152,7 @@ export function createExplorer({ engine, streamer }) {
   let storageAvailable = true, locationName = 'Lower Manhattan', activeBorough = 'Manhattan';
   const notify = (message, duration = 6000) => { toast = message; toastUntil = performance.now() + duration; lastStatus = 0; };
   const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'),
-    onRetry: () => connection.retry(), onRating: rating => {
+    onRetry: () => connection.retry(), onLoadMore: key => connection.loadMoreRecords(key), onRating: rating => {
       const colors = { U: '#92b8c3', A: '#b1c7d0', B: '#e2c173', C: '#f6a453', D: '#ff7365', E: '#ff395a' };
       selectionMaterial.color.set(colors[rating.code] || colors.U);
       engine.invalidate?.();

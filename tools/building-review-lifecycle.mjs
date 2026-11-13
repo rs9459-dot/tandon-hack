@@ -24,6 +24,8 @@ try {
     controller.setState({ ...stateA, adjacency: { status: 'ok', items: [] }, identity: { ...stateA.identity, label: 'Address arrived' } });
     target.remove(); target = mount(); await nextTick();
     check('adjacency and address updates retain the same scan and its progress', jobs.length === 1 && !jobs[0].signal.aborted && target.textContent.includes('A review in progress'));
+    controller.setState({ ...stateA, records: { ...recordsA, sections: [{ key: 'dob', records: [], paging: { loading: true } }] } }); target.remove(); target = mount(); await nextTick();
+    check('manual pagination clones preserve the source-snapshot review', jobs.length === 1 && !jobs[0].signal.aborted);
     controller.setState({ identity: { bin: '1000002' }, records: recordsB }); target.remove(); target = mount(); await nextTick();
     check('selection change aborts the previous request', jobs[0].signal.aborted && jobs.length === 2);
     jobs[0].onProgress(snapshot('1000001', 'complete', 'WRONG BUILDING'));
@@ -46,6 +48,6 @@ try {
     controller.dispose();
     return checks;
   });
-  assert.equal(result.length, 6);
+  assert.equal(result.length, 7);
   for (const check of result) console.log(`PASS ${check}`);
 } finally { await browser.close(); }

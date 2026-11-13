@@ -46,7 +46,7 @@ await context.route('https://data.cityofnewyork.us/**', async route => {
   if (!spec) return route.fulfill({ contentType: 'application/json', body: '[]' });
   const bin = (url.searchParams.get('$where') || '').match(/bin\s*=\s*'?([1-5]\d{6})/)?.[1];
   const offset = Number(url.searchParams.get('$offset') || 0), isGroup = url.searchParams.has('$group');
-  requests.push({ bin, key: spec.key, offset, isGroup });
+  requests.push({ bin, key: spec.key, offset, isGroup, limit: Number(url.searchParams.get('$limit') || 20) });
   if (spec.key === 'dob' && offset > 0) {
     if (blockOldPage && bin === '1000103') await new Promise(resolve => { releaseOldPage = resolve; });
     if (failOlderPage) return route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Deliberate older-page outage"}' });
@@ -91,6 +91,23 @@ try {
     assert.equal(await page.evaluate(() => window.recordInjected), undefined);
     await page.screenshot({ path: `${output}/complete-review.png`, fullPage: true });
     await review().screenshot({ path: `${output}/desktop-summary.png` });
+  });
+  await check('manual older-record loading preserves the completed automatic summary without rescanning', async () => {
+    await finish();
+    const beforeSummary = await review().textContent();
+    const automaticPages = () => requests.filter(row => row.bin === '1000101' && row.key === 'dob' && row.offset === 20 && row.limit === 20).length;
+    const beforeAutomaticPages = automaticPages();
+    const legacyList = page.locator('#records-result > section').filter({ has: page.getByRole('heading', { level: 3, name: 'DOB BIS violations (legacy)', exact: true }) });
+    assert.equal(await legacyList.locator('.record-list > li').count(), 20);
+    await legacyList.locator('details > summary').first().click();
+    await legacyList.getByRole('button', { name: 'Load 2 older records', exact: true }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll('#records-result > section')].find(section => section.querySelector('h3')?.textContent === 'DOB BIS violations (legacy)')?.querySelectorAll('.record-list > li').length === 22);
+    await finish();
+    assert.match(await legacyList.locator('.record-list').textContent(), /Loose facade masonry requires repair/i);
+    assert.equal(await legacyList.getByRole('button', { name: /Load .* older record/ }).count(), 0);
+    assert.ok(requests.some(row => row.bin === '1000101' && row.key === 'dob' && row.offset === 20 && row.limit === 50), 'Manual browsing requests its bounded 50-row page.');
+    assert.equal(automaticPages(), beforeAutomaticPages, 'Appending manual records must not start another automatic 20-row scan.');
+    assert.equal(await review().textContent(), beforeSummary, 'The completed automatic review remains unchanged after manual paging.');
   });
   await check('failed older pages display incomplete coverage and retry obtains missing issues', async () => {
     failOlderPage = true; await open('1000104'); await finish('partial');

@@ -231,6 +231,30 @@ export async function getBuildingRecordPage(bin, sectionKey, { offset = 0, signa
   }), { signal }));
   return normalizeRecords(spec, rows, bin);
 }
+// The preview and both pagination contracts share the same columns, order and normalization.
+const recordQuery = (spec, bin, offset, limit) => dataUrl(NYC_DATASETS[spec.key], { '$where': `bin='${bin}'`, '$select': spec.select, '$order': spec.order, ...(offset ? { '$offset': String(offset) } : {}), '$limit': String(limit) });
+
+export const RECORD_SOURCES = Object.freeze(SPECS.map(spec => spec.key));
+export const RECORD_PAGE_LIMIT = 50;
+const MAX_RECORD_OFFSET = 50000;
+/**
+ * One older page of a source's records for a verified BIN, newest first, continuing the preview's ordering at `offset`
+ * (the number of records already shown). Offset paging over a live feed can shift if the agency publishes between
+ * pages: callers deduplicate by record ID, and a short page ends browsing. Failed pages are never cached.
+ */
+export async function getRecordPage(key, bin, { offset, limit = RECORD_PAGE_LIMIT, signal } = {}) {
+  const spec = SPECS.find(item => item.key === key);
+  if (!spec) throw new NycApiError('INVALID_INPUT', 'Unknown NYC record source.');
+  bin = validateBin(bin); checkSignal(signal);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > MAX_RECORD_OFFSET) throw new NycApiError('INVALID_INPUT', 'Invalid record position.');
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new NycApiError('INVALID_INPUT', 'Invalid record page size.');
+  const cacheKey = `page:${key}:${bin}:${offset}:${limit}`, hit = readCache(cacheKey);
+  if (hit) return hit;
+  const url = recordQuery(spec, bin, offset, limit);
+  const records = normalizeRecords(spec, requireRows(await requestJson(url, { signal })), bin);
+  if (records.length > limit) throw invalid('NYC returned more records than requested.');
+  return writeCache(cacheKey, { key, bin, offset, limit, records, sourceUrl: url, retrievedAt: new Date().toISOString() });
+}
 async function sectionRecords(spec, bin, options) {
   const dataset = NYC_DATASETS[spec.key], where = `bin='${bin}'`;
   const sourceUrl = dataUrl(dataset, { '$where': where });
@@ -245,11 +269,7 @@ async function sectionRecords(spec, bin, options) {
     });
     const total = counts.reduce((sum, row) => sum + row.count, 0);
     if (!Number.isSafeInteger(total)) throw invalid('NYC returned an invalid record total.');
-    let rows = [];
-    if (total > 0) {
-      rows = requireRows(await requestJson(dataUrl(dataset, { '$where': where, '$select': spec.select, '$order': spec.order, '$limit': String(RECORD_LIMIT) }), options));
-    }
-    const records = normalizeRecords(spec, rows, bin);
+    const records = total > 0 ? normalizeRecords(spec, requireRows(await requestJson(recordQuery(spec, bin, 0, RECORD_LIMIT), options)), bin) : [];
     const statusSummary = counts.reduce((summary, row) => { summary[row.statusState] += row.count; return summary; }, { active: 0, resolved: 0, unknown: 0 });
     return { key: spec.key, label: spec.label, sourceUrl, status: 'ok', total, counts, records, recordLimit: RECORD_LIMIT,
       previewTruncated: total > records.length, statusSummary, note: spec.note || null };
@@ -262,7 +282,11 @@ export async function getBuildingRecords(bin, { signal, force = false } = {}) {
   bin = validateBin(bin); checkSignal(signal);
   const key = `records:${bin}`, hit = force ? undefined : readCache(key);
   if (hit) return { ...hit, cached: true, cacheAgeMs: Math.max(0, Date.now() - Date.parse(hit.retrievedAt)) };
-  if (force) cache.delete(key);
+  if (force) {
+    cache.delete(key);
+    // A refresh must also invalidate older manual pages of this building.
+    for (const pageKey of cache.keys()) if (pageKey.startsWith('page:') && pageKey.split(':')[2] === bin) cache.delete(pageKey);
+  }
   const sections = await Promise.all(SPECS.map(spec => sectionRecords(spec, bin, { signal })));
   checkSignal(signal);
   const result = { bin, retrievedAt: new Date().toISOString(), sections, cached: false, cacheAgeMs: 0 };

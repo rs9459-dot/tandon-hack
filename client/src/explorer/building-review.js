@@ -102,11 +102,15 @@ function snapshotFor(records, sources, reviewing, extraLimitations) {
   const take = (sources, state) => sources.slice(0, 3).map(source => digestSource(source, state));
   const narrative = [...take(activeSources, 'active'), ...take(resolvedSources.filter(source => !activeSources.includes(source)), 'resolved')].slice(0, 3);
   let summary = narrative.length ? narrative.join(' ') : sections.some(source => source.reviewed > 0) ? 'The reviewed records do not provide a recognized active or resolved status. Review the original city text.' : reviewing ? 'Reading the available city records and their published statuses.' : complete ? 'The connected sources returned no records for this building. That does not establish safety.' : 'The review could not establish a complete record history. Check the source coverage below.';
-  if (narrative.length && !complete) summary += ' These subjects reflect only the records read so far; the review is incomplete.';
+  const paragraphs = narrative.length ? [...narrative] : [summary];
+  if (narrative.length && !complete) {
+    const incomplete = 'These subjects reflect only the records read so far; the review is incomplete.';
+    summary += ` ${incomplete}`; paragraphs.push(incomplete);
+  }
   return {
     bin: records.bin, retrievedAt: records.retrievedAt, status,
     headline: reviewing ? 'Reviewing this building’s records…' : complete ? 'City record review complete' : 'City record review is incomplete',
-    summary, sections,
+    summary, paragraphs, sections,
     limitations: [
       'Summaries describe published records, not a structural assessment. Closed or resolved does not by itself verify a physical repair.',
       'Sources can overlap. Subject counts refer to records read from each source, not distinct incidents or combined building totals.',

@@ -37,6 +37,26 @@ GET https://data.cityofnewyork.us/resource/855j-jady.json
 
 For ECB grouping, use `ecb_violation_status,severity,count(*) as count` and `$group=ecb_violation_status,severity`. For legacy DOB use `violation_category`; for complaints use `status`. Because complaint dates are text in month/day/year order, a plain descending sort is not chronological: use year/month/day substrings or an explicitly validated date conversion.
 
+## Older records beyond the preview
+
+Each source's record list starts with the newest 20 rows. **Load older records** fetches one page of up to 50 more rows for that source and BIN (`getRecordPage` in `client/src/explorer/nyc-api.js`). The page uses the preview's exact `$where`, `$select` and `$order` with `$offset` set to the number of rows already listed, so browsing continues the same ordering:
+
+```text
+GET https://data.cityofnewyork.us/resource/3h2n-5cm9.json
+  $where=bin='1015862'
+  $select=<the preview's columns>
+  $order=issue_date DESC,isn_dob_bis_viol DESC
+  $offset=20
+  $limit=50
+```
+
+- **Bounded paging:** each press fetches one page. The offset is capped at 50,000. Paging is per source, and the sources are never merged, so the BIS and DOB NOW totals stay separate.
+- **Row checks:** every row is checked against the BIN and must carry the source's record ID. The page is rejected if any row fails.
+- **Caching:** successful pages share the five-minute cache. Failed pages are never cached and can be retried from the panel.
+- **Cancellation:** selecting another building, clearing the selection, or refreshing the records discards any page still loading, so it can't be appended to a different building or snapshot.
+- **Changing feeds:** offset paging over a live feed can shift if the agency publishes rows between pages. Rows are de-duplicated by record ID. A short page ends browsing for that source. If that happens before the grouped total is reached, the panel says the source may have changed and asks for a refresh, rather than presenting the list as complete.
+- **What is inspected:** the panel shows how many records are loaded ("Showing the newest 70 of 691"). Problem-flag text checks read only the loaded descriptions, while the status counts always cover the whole source query. Loading older pages extends the text checks to those records. For example, an active façade violation from years ago becomes visible once its page is loaded.
+
 ## Live BIN checks
 
 These are all-status source totals observed during this audit, not active violation totals or additive unique totals:
@@ -69,12 +89,12 @@ Automatic requests should remain tied to a verified BIN, cancel on selection cha
 
 Selecting a verified BIN now starts a local, plain-language review after the initial source responses arrive. The summary uses the agency descriptions and published statuses; it does not call an external language-model service, require a private API key, or infer an engineering assessment. The same review appears in the map profile and the records-only view.
 
-The first 20 records are a preview, not a complete review. The automatic review requests additional 20-record pages using the same BIN and source ordering. It keeps at most two source scans active and reports progress for each source. Each source has a 250-additional-page limit (5,000 additional rows); a larger source remains explicitly incomplete. A failure, duplicate page or premature end to the returned pages, changed source totals, or an identity mismatch must not be reported as a complete review. Successful sources remain available when another source fails. Retry restarts the review; “Refresh official records” also retrieves fresh grouped counts and initial pages.
+The first 20 records are a preview, not a complete review. The automatic review requests additional 20-record pages using the same BIN and source ordering. These background pages are independent of the manual list’s up-to-50-row pages: opening more detailed records preserves the existing automatic summary and does not restart its scan. It keeps at most two source scans active and reports progress for each source. Each source has a 250-additional-page limit (5,000 additional rows); a larger source remains explicitly incomplete. A failure, duplicate page or premature end to the returned pages, changed source totals, or an identity mismatch must not be reported as a complete review. Successful sources remain available when another source fails. Retry restarts the review; “Refresh official records” also retrieves fresh grouped counts and initial pages.
 
 Descriptions are grouped into readable themes, with active, resolved/closed, and unknown states kept separate. The summary retains examples and official-source links so readers can inspect the evidence. It never adds BIS and DOB NOW totals into a unique-building incident count: the feeds can overlap. Likewise, a source's “resolved,” “dismissed,” or complaint “closed” status is an administrative record state, not proof of a repair date or of present structural safety. A missing filing is described as missing paperwork rather than a fabricated physical defect. Unexplained codes and unavailable descriptions remain explicit.
 
 The review cancels when the selected building changes. Responses from an older selection cannot update the new building's summary. Updates to nearby permit context do not restart an unchanged record scan. Nearby properties' permits remain separate context and are not mixed into the selected BIN's records. No background monitoring or outbound alerts run after leaving the building.
 
-Deterministic browser coverage is in `tools/building-review-browser.mjs`: automatic pagination, an older-page façade issue, separate source states, untrusted description text, failed-page retry, identity switching during a pending request, and force refresh. These fixtures test behavior; they are not findings about real buildings or a substitute for live coverage audits.
+Deterministic browser coverage is in `tools/building-review-browser.mjs`: automatic pagination, an older-page façade issue, separate source states, untrusted description text, failed-page retry, identity switching during a pending request, force refresh, and manual list expansion without restarting the automatic scan. These fixtures test behavior; they are not findings about real buildings or a substitute for live coverage audits.
 
 The readable filing explanations use DOB's definitions of [elevator inspection/correction filings](https://www.nyc.gov/site/buildings/safety/resolve-dob-elevator-violations.page), [energy efficiency reports](https://www.nyc.gov/site/buildings/codes/energy-audits-retro-commissioning-violations.page), [benchmarking](https://www.nyc.gov/site/buildings/codes/ll84-benchmarking-violations.page), and [energy grade display](https://www.nyc.gov/site/buildings/codes/ll33-faqs.page). DOB's [resolution guidance](https://www.nyc.gov/site/buildings/dob/resolve-a-summons-or-violation.page) distinguishes a paid penalty from accepted correction and notes that dismissed OATH summonses can appear resolved. The app uses each API's explicit status, not payment or description keywords, to decide whether a record remains active.
