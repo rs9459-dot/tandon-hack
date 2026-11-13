@@ -1,15 +1,18 @@
 import { rateBuilding, RATING_LEVELS } from './rating.js';
 import { renderRating, renderNearby } from './rating-panel.js';
 import { renderProblemFlags } from './problem-flags-panel.js';
-import { RECORD_PAGE_LIMIT } from './nyc-api.js';
+import { getBuildingRecordPage, RECORD_PAGE_LIMIT } from './nyc-api.js';
+import { summarizeRecord } from './record-summary.js';
+import './record-summary.css';
+import { createBuildingReviewPanel } from './building-review-panel.js';
 
 // Keep external record text as textContent, never HTML.
-export function createLivePanel({ container, onRetry = () => {}, ratingContainer = null, onRating = () => {}, onLoadMore = null }) {
+export function createLivePanel({ container, onRetry = () => {}, ratingContainer = null, onRating = () => {}, loadRecords = getBuildingRecordPage, onLoadMore = null }) {
   if (!container) throw new TypeError('Live records need a container.');
   const doc = container.ownerDocument;
-  // Every state change re-renders the panel: remember which record lists are open (per building) and which
-  // "load older" control had focus, so paging neither collapses the list nor drops keyboard focus.
+  // Keep manual paging in the connection so flags and record lists share the same rows.
   const openLists = new Set();
+  const automaticReview = createBuildingReviewPanel({ loadPage: loadRecords, onRetry });
   const element = (tag, text, parent = container) => {
     const node = doc.createElement(tag); node.textContent = text; parent.append(node); return node;
   };
@@ -25,7 +28,27 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
     const button = element('button', label);
     button.type = 'button'; button.onclick = onRetry;
   }
+  function renderRecord(section, record, list) {
+    const summary = summarizeRecord(section.key, record);
+    const item = element('li', '', list); item.className = 'record-summary';
+    element('strong', summary.issue, item).className = 'record-issue';
+    if (summary.explanation) element('p', summary.explanation, item).className = 'record-explanation';
+    element('p', summary.status, item).className = 'record-status';
+    if (summary.severity) element('p', summary.severity, item).className = 'record-severity';
+    for (const date of summary.dates) element('p', date, item).className = 'record-date';
+    const original = element('details', '', item); original.className = 'record-original';
+    element('summary', `Original city record · #${record.id}`, original);
+    element('p', record.description, original);
+    if (record.violationNumber) element('p', `Violation number: ${record.violationNumber}`, original);
+    sourceLink(record.sourceUrl, original);
+    element('p', `Published status: ${record.status}`, original);
+    if (record.dispositionComments) element('p', `Disposition: ${record.dispositionComments}`, original);
+    if (record.certificationStatus) element('p', `Certification: ${record.certificationStatus}`, original);
+    if (record.currentStatus) element('p', `Current status: ${record.currentStatus}`, original);
+    if (record.hearingStatus) element('p', `Hearing: ${record.hearingStatus}`, original);
+  }
   function render(state) {
+    automaticReview.setState(state);
     const focusedPager = container.contains(doc.activeElement) ? doc.activeElement.dataset?.loadMore : null;
     container.replaceChildren(); container.classList.add('live-records');
     const rating = rateBuilding({ bin: state?.identity?.bin, records: state?.records, adjacency: state?.adjacency });
@@ -51,6 +74,7 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
     if (state.status === 'error' || state.recordsError) retry();
     if (state.status === 'unmatched') element('p', 'No records have been attached to this model. Unknown does not mean safe.');
     if (state.loadingRecords) element('p', 'Automatically fetching DOB and NYC records for this BIN…').setAttribute('role', 'status');
+    if (state.identity?.bin && (state.loadingRecords || state.records || state.recordsError)) automaticReview.mount(element('section', ''));
     renderProblemFlags(container, state);
     if (state.identity?.bin) renderNearby(container, state.adjacency);
     if (!state.records) return;
@@ -60,6 +84,8 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
     element('p', `Retrieved ${new Date(state.records.retrievedAt).toLocaleString('en-US', { timeZone: 'America/New_York' })} (New York time).`);
     element('p', 'Loaded automatically from NYC Open Data. Agency publication can lag events. Sources may overlap; their totals are not added together. These records are not a structural safety assessment.');
     retry('Refresh official records');
+    element('h2', 'Issues and resolution history');
+    element('p', 'Each record explains the reported issue and its published status. Dates describe agency records; closure or certification does not by itself verify that a condition was repaired.');
     let failed = false;
     const order = ['dob', 'dobNow', 'ecb', 'facade', 'complaints', 'hpd'];
     for (const section of [...(state.records.sections || [])].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))) {
@@ -80,14 +106,7 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
           ? `Showing the newest ${loaded} of ${section.total}, newest first. Problem flags read only these ${loaded} descriptions; status counts above cover all ${section.total}.`
           : `All ${loaded} records from this source are listed, newest first.`, details).className = 'record-coverage';
         const list = element('ol', '', details); list.className = 'record-list';
-        for (const record of section.records) {
-          const item = element('li', '', list);
-          element('strong', `#${record.id} · ${record.date || 'Date unavailable'} · ${record.status}`, item);
-          element('p', record.description, item);
-          if (record.certificationStatus) element('p', `Certification: ${record.certificationStatus}`, item);
-          if (record.currentStatus) element('p', `Current status: ${record.currentStatus}`, item);
-          if (record.hearingStatus) element('p', `Hearing: ${record.hearingStatus}`, item);
-        }
+        for (const record of section.records) renderRecord(section, record, list);
         // Explicit, bounded paging: each press fetches one page of older records for this source and BIN only.
         const pagerStatus = element('p', paging.loading ? 'Loading older records…' : paging.error || (paging.added != null ? `Loaded ${paging.added} older record${paging.added === 1 ? '' : 's'}.` : ''), details);
         pagerStatus.setAttribute('role', 'status'); pagerStatus.className = paging.error ? 'record-page-error' : 'record-page-status';

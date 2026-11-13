@@ -189,3 +189,20 @@ test('sources that failed, are empty, or are unknown never page', async () => {
   for (const key of ['dob', 'hpd', 'missing']) await connection.loadMoreRecords(key);
   assert.equal(calls, 0);
 });
+
+test('refreshing official records invalidates cached older-page resolution statuses for that BIN', async () => {
+  let pageCalls = 0, resolved = false;
+  globalThis.fetch = async raw => {
+    const url = new URL(raw);
+    if (url.searchParams.has('$group')) return response([]);
+    pageCalls++;
+    return response([ecbRow(20, resolved ? 'RESOLVE' : 'ACTIVE')]);
+  };
+  assert.equal((await getRecordPage('ecb', BIN, { offset: 20 })).records[0].statusState, 'active');
+  resolved = true;
+  assert.equal((await getRecordPage('ecb', BIN, { offset: 20 })).records[0].statusState, 'active');
+  assert.equal(pageCalls, 1);
+  await getBuildingRecords(BIN, { force: true });
+  assert.equal((await getRecordPage('ecb', BIN, { offset: 20 })).records[0].statusState, 'resolved');
+  assert.equal(pageCalls, 2);
+});
