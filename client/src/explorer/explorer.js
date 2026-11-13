@@ -52,6 +52,7 @@ const template = `
         <div class="profile-head"><div class="eyebrow">Selected building</div><button id="clear-selection" class="icon-button" aria-label="Clear building selection">×</button></div>
         <h1 id="building-title"></h1><div id="building-location" class="coordinates"></div>
         <div id="building-summary" class="live-records" hidden></div>
+        <div id="review-rating" aria-label="Record review priority"></div>
         <details><summary>3D model details</summary><div class="building-detail-controls">
           <label><input id="building-detail-enabled" type="checkbox" checked> Original building textures</label>
           <button id="building-close-up" type="button">Closer view</button>
@@ -59,7 +60,6 @@ const template = `
           <button id="building-detail-retry" type="button" hidden>Load texture</button>
           <small>Modeled appearance from the original city renderer; not a photograph of current conditions.</small>
         </div>
-        <div id="review-rating" aria-label="Record review priority"></div>
         <dl class="fact-grid"><div><dt>Modeled height</dt><dd id="height"></dd></div><div><dt>Modeled floors</dt><dd id="floors"></dd></div><div><dt>Footprint area</dt><dd id="area"></dd></div><div><dt>Dataset release</dt><dd><small>${DATASET_VERSION}</small></dd></div></dl>
         <p>Model attributes, which may be estimated. The 3D model may differ from present conditions.</p>
         <div class="model-id" id="model-id"></div></details>
