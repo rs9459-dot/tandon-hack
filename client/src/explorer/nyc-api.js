@@ -183,6 +183,38 @@ function recordDate(value) {
   if (/^\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
   return s || null;
 }
+// The preview and every older page share one query shape (same BIN predicate, columns and order) and one row mapping.
+function recordRows(spec, rows, bin) {
+  if (rows.some(row => String(row.bin) !== bin || !row[spec.id])) throw invalid('NYC returned records that could not be matched to this building.');
+  return rows.map(row => {
+    const record = { id: String(row[spec.id]), date: recordDate(row[spec.date]), status: String(row[spec.status] || 'Not specified'), class: spec.class ? String(row[spec.class] || 'Not specified') : null, description: spec.key === 'complaints' ? `Complaint category ${row.complaint_category || 'not specified'}${row.disposition_code ? ` · disposition ${row.disposition_code}` : ''}` : String(row[spec.description] || row.violation_type || 'Description not provided'), ...(spec.key === 'hpd' ? { currentStatus: row.currentstatus || null } : {}), ...(spec.key === 'ecb' ? { certificationStatus: row.certification_status || null, hearingStatus: row.hearing_status || null } : {}) };
+    record.statusState = publishedStatusState(spec.key, record.status);
+    return record;
+  });
+}
+const recordQuery = (spec, bin, offset, limit) => dataUrl(NYC_DATASETS[spec.key], { '$where': `bin='${bin}'`, '$select': spec.select, '$order': spec.order, ...(offset ? { '$offset': String(offset) } : {}), '$limit': String(limit) });
+
+export const RECORD_SOURCES = Object.freeze(SPECS.map(spec => spec.key));
+export const RECORD_PAGE_LIMIT = 50;
+const MAX_RECORD_OFFSET = 50000;
+/**
+ * One older page of a source's records for a verified BIN, newest first, continuing the preview's ordering at `offset`
+ * (the number of records already shown). Offset paging over a live feed can shift if the agency publishes between
+ * pages: callers deduplicate by record ID, and a short page ends browsing. Failed pages are never cached.
+ */
+export async function getRecordPage(key, bin, { offset, limit = RECORD_PAGE_LIMIT, signal } = {}) {
+  const spec = SPECS.find(item => item.key === key);
+  if (!spec) throw new NycApiError('INVALID_INPUT', 'Unknown NYC record source.');
+  bin = validateBin(bin); checkSignal(signal);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > MAX_RECORD_OFFSET) throw new NycApiError('INVALID_INPUT', 'Invalid record position.');
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new NycApiError('INVALID_INPUT', 'Invalid record page size.');
+  const cacheKey = `page:${key}:${bin}:${offset}:${limit}`, hit = readCache(cacheKey);
+  if (hit) return hit;
+  const url = recordQuery(spec, bin, offset, limit);
+  const records = recordRows(spec, requireRows(await requestJson(url, { signal })), bin);
+  if (records.length > limit) throw invalid('NYC returned more records than requested.');
+  return writeCache(cacheKey, { key, bin, offset, limit, records, sourceUrl: url, retrievedAt: new Date().toISOString() });
+}
 async function sectionRecords(spec, bin, options) {
   const dataset = NYC_DATASETS[spec.key], where = `bin='${bin}'`;
   const sourceUrl = dataUrl(dataset, { '$where': where });
@@ -197,13 +229,7 @@ async function sectionRecords(spec, bin, options) {
     });
     const total = counts.reduce((sum, row) => sum + row.count, 0);
     if (!Number.isSafeInteger(total)) throw invalid('NYC returned an invalid record total.');
-    let rows = [];
-    if (total > 0) {
-      rows = requireRows(await requestJson(dataUrl(dataset, { '$where': where, '$select': spec.select, '$order': spec.order, '$limit': String(RECORD_LIMIT) }), options));
-      if (rows.some(row => String(row.bin) !== bin || !row[spec.id])) throw invalid('NYC returned records that could not be matched to this building.');
-    }
-    const records = rows.map(row => ({ id: String(row[spec.id]), date: recordDate(row[spec.date]), status: String(row[spec.status] || 'Not specified'), class: spec.class ? String(row[spec.class] || 'Not specified') : null, description: spec.key === 'complaints' ? `Complaint category ${row.complaint_category || 'not specified'}${row.disposition_code ? ` · disposition ${row.disposition_code}` : ''}` : String(row[spec.description] || row.violation_type || 'Description not provided'), ...(spec.key === 'hpd' ? { currentStatus: row.currentstatus || null } : {}), ...(spec.key === 'ecb' ? { certificationStatus: row.certification_status || null, hearingStatus: row.hearing_status || null } : {}) }));
-    for (const record of records) record.statusState = publishedStatusState(spec.key, record.status);
+    const records = total > 0 ? recordRows(spec, requireRows(await requestJson(recordQuery(spec, bin, 0, RECORD_LIMIT), options)), bin) : [];
     const statusSummary = counts.reduce((summary, row) => { summary[row.statusState] += row.count; return summary; }, { active: 0, resolved: 0, unknown: 0 });
     return { key: spec.key, label: spec.label, sourceUrl, status: 'ok', total, counts, records, recordLimit: RECORD_LIMIT,
       previewTruncated: total > records.length, statusSummary, note: spec.note || null };
