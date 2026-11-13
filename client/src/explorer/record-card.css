@@ -1,0 +1,20 @@
+.record-card { padding: 16px; margin: 12px 0; border: 1px solid #67878f; border-radius: 12px; background: #102c34; color: #edf4f3; overflow-wrap: anywhere; font: 15px/1.6 system-ui, sans-serif; }
+.record-card .record-card-header { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; margin-bottom: 16px; }
+.record-card .record-issue { flex: 1 1 210px; font-size: 17px; line-height: 1.45; color: #fff; }
+.record-card .record-card-status { border: 1px solid #94afb4; border-radius: 6px; padding: 3px 9px; font-size: 14px; font-weight: 650; color: #e5f0f2; }
+.record-card .record-card-status[data-tone="open"] { border-color: #e9c57e; background: #4b3820; color: #ffe3ad; }
+.record-card .record-card-facts { margin: 0; }
+.record-card .record-card-facts > div { margin: 0 0 16px; }
+.record-card .record-card-facts dt { margin: 0 0 3px; font-size: 13px; font-weight: 700; color: #c3dbdf; }
+.record-card .record-card-facts dd { margin: 0; color: #edf4f3; }
+.record-card .record-card-location { display: block; }
+.record-card .record-card-timeline { list-style: none; padding: 0 0 0 15px; margin: 8px 0 0; border-left: 2px solid #92b9c1; }
+.record-card .record-card-timeline li { margin: 0 0 14px; }
+.record-card .record-card-timeline strong, .record-card .record-card-timeline span, .record-card .record-card-timeline small { display: block; }
+.record-card .record-card-timeline small { font-size: 13px; line-height: 1.5; color: #c3dbdf; margin-top: 3px; }
+.record-card .record-card-original { border-top: 1px solid #67878f; margin-top: 12px; }
+.record-card .record-card-original summary, .record-card .record-card-link { display: list-item; box-sizing: border-box; min-height: 44px; padding: 10px 0; font-size: 14px; line-height: 1.6; cursor: pointer; }
+.record-card .record-card-link { display: inline-block; color: #d0f3bc; text-underline-offset: 4px; }
+.record-card .record-card-original p { font-size: 14px; }
+.record-card :focus-visible { outline: 3px solid #d4f29a; outline-offset: 4px; border-radius: 3px; }
+@media (max-width: 420px) { .record-card { padding: 12px; } .record-card .record-card-header { display: block; } .record-card .record-card-status { display: inline-block; margin-top: 10px; } }

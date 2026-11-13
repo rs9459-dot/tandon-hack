@@ -1,0 +1,163 @@
+/*
+ * Transit-signage skin for the whole explorer.
+ *
+ * One visual rule set, borrowed from subway wayfinding: black panels, white
+ * Helvetica, a white rule across the top of each sign, square corners, and
+ * colour used only for the lettered bullets. No gradients, blur, glow, pills
+ * or tinted greys.
+ *
+ * Scoped under `html body.building-explorer #explorer` so it outranks the base
+ * styles whatever order the stylesheets load in. It changes appearance only.
+ */
+html body.building-explorer {
+  --ts-black: #111;
+  --ts-white: #fff;
+  --ts-soft: #d6d6d6;
+  --ts-rule: #444;
+  --ts-focus: #fccc0a;
+  --ts-red: #ee352e;
+  --ts-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ts-edge: 16px;
+  --ts-column: 380px;
+  --ts-header: 56px;
+  --ts-stripe: 5px;
+}
+
+html body.building-explorer #explorer {
+  font-family: var(--ts-font);
+  font-size: 14px;
+  color: var(--ts-white);
+
+  /* ---------- one material everywhere ---------- */
+  /* The :not() pair only raises specificity above the base sheet's longest selectors. */
+  *:not(.sb-bullet):not(.status-dot), *::before, *::after {
+    font-family: inherit;
+    letter-spacing: 0;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .sb-bullet, .status-dot, .steps li::before { border-radius: 50%; }
+  :focus-visible { outline: 3px solid var(--ts-focus); outline-offset: 2px; }
+  a { color: var(--ts-white); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- controls ---------- */
+  button, .map-tools > a {
+    background: var(--ts-black);
+    color: var(--ts-white);
+    border: 1px solid var(--ts-white);
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  button:hover:not(:disabled), .map-tools > a:hover { background: var(--ts-white); color: var(--ts-black); border-color: var(--ts-white); }
+  button.primary { background: var(--ts-white); color: var(--ts-black); border-color: var(--ts-white); }
+  button.primary:hover:not(:disabled) { background: var(--ts-soft); border-color: var(--ts-soft); }
+  button:disabled { opacity: .45; }
+  button.sb-row { border: 0; border-top: 1px solid var(--ts-rule); font-size: 15px; }
+  button.sb-row:hover:not(:disabled) { background: #2a2a2a; color: var(--ts-white); }
+  button.text-button { border: 0; padding-left: 0; text-decoration: underline; font-weight: 400; }
+  button.text-button:hover:not(:disabled) { background: none; color: var(--ts-soft); }
+  input, textarea, select {
+    background: var(--ts-white);
+    color: var(--ts-black);
+    border: 1px solid var(--ts-white);
+    font-size: 14px;
+  }
+  input::placeholder, textarea::placeholder { color: #666; }
+
+  /* ---------- signs: header, search, boroughs, details, status ---------- */
+  header, .address-search, .place-nav, .panel, .status, .quality-control, .search-results {
+    background: var(--ts-black);
+    border: 0;
+    color: var(--ts-white);
+  }
+  header, .panel { border-top: var(--ts-stripe) solid var(--ts-white); }
+
+  header { left: 0; top: 0; right: 0; min-height: var(--ts-header); box-sizing: border-box; padding: 8px var(--ts-edge); gap: 14px; }
+  .brand-mark { display: none; }
+  .brand { font-size: 20px; font-weight: 700; color: var(--ts-white); }
+  .brand span { font-weight: 700; color: var(--ts-white); }
+  .brand-note { border-left: 1px solid var(--ts-rule); padding-left: 14px; font-size: 12px; color: var(--ts-soft); }
+  .header-actions button { padding: 9px 14px; }
+
+  .address-search { padding: 12px 14px; }
+  .address-search form { background: none; border: 0; padding: 0; }
+  .address-search label { font-size: 12px; font-weight: 700; color: var(--ts-white); }
+  .search-provenance, .search-status { font-size: 11px; color: var(--ts-soft); }
+  .search-results { border: 1px solid var(--ts-rule); }
+  .search-results :is(li, button, [role="option"]) { border-color: var(--ts-rule); color: var(--ts-white); }
+
+  .place-nav { padding: 0; gap: 0; }
+  .place-nav button { flex: 1 0 auto; border: 0; border-right: 1px solid var(--ts-rule); padding: 12px 10px; font-size: 13px; color: var(--ts-white); background: var(--ts-black); }
+  .place-nav button:last-child { border-right: 0; }
+  .place-nav button:hover:not([aria-pressed="true"]) { background: #2a2a2a; color: var(--ts-white); }
+  .place-nav button[aria-pressed="true"] { background: var(--ts-white); color: var(--ts-black); }
+
+  /* Details panel: flat sections divided by hairlines, no cards inside cards. */
+  .panel { scrollbar-color: #777 var(--ts-black); }
+  .panel :is(section, article, div, details, li, blockquote, dl, form) { background: none; border-color: var(--ts-rule); }
+  .panel-section { padding: 16px; }
+  .panel-section + .panel-section { border-top: 1px solid var(--ts-rule); }
+  .panel :is(h1, h2, h3, h4) { color: var(--ts-white); font-weight: 700; }
+  .panel h1 { font-size: 22px; line-height: 1.15; margin: 8px 0; }
+  .panel h2 { font-size: 17px; }
+  .panel h3 { font-size: 15px; }
+  .panel h4 { font-size: 13px; }
+  .panel :is(p, li, dd, summary, label, blockquote) { color: var(--ts-soft); font-size: 13px; line-height: 1.45; }
+  .panel :is(dt, small, .eyebrow, .coordinates, .model-id, .problem-flag-meta, .problem-flags-intro) { color: var(--ts-soft); font-size: 12px; }
+  .eyebrow { font-weight: 700; text-transform: uppercase; color: var(--ts-white); }
+  .panel summary { color: var(--ts-white); font-weight: 700; }
+  .panel :is(strong, b) { color: var(--ts-white); }
+  .fact-grid dd { font-size: 20px; font-weight: 700; color: var(--ts-white); }
+  .notice, .problem-flag, .review-rating, .nearby-work-item, .record-summary { border: 0; border-left: 3px solid var(--ts-white); padding: 2px 0 2px 12px; margin-left: 0; }
+  .review-rating { border-left-width: 6px; padding: 4px 0 4px 14px; }
+  .problem-flags, .watch-card, .nearby-work, .live-records { border: 0; padding: 0; }
+  .case-button { border: 1px solid var(--ts-white); padding: 12px; }
+  .case-button :is(b, span) { color: inherit; }
+  .risk-label { border: 1px solid var(--ts-white); color: var(--ts-white); background: none; font-weight: 700; }
+  .risk-number b { color: var(--ts-white); font-weight: 700; }
+  .steps li { color: var(--ts-white); }
+  .steps li::before { border: 0; background: var(--ts-white); color: var(--ts-black); font-weight: 700; }
+  .icon-button { border: 1px solid var(--ts-white); }
+
+  /* Station-name tablet for the current place. */
+  .map-caption { background: var(--ts-black); border-top: var(--ts-stripe) solid var(--ts-white); padding: 8px 14px 10px; }
+  .map-caption b { font-size: 24px; font-weight: 700; margin: 0; }
+  .map-caption span { font-size: 11px; color: var(--ts-soft); }
+
+  .map-tools { gap: 8px; }
+  .quality-control { border: 1px solid var(--ts-white); color: var(--ts-white); font-size: 13px; }
+  .status { border: 0; font-size: 12px; color: var(--ts-white); }
+  .attribution { background: var(--ts-black); padding: 5px 8px; font-size: 10px; color: var(--ts-soft); }
+  .attribution a { color: var(--ts-soft); }
+  #case-pin { background: var(--ts-black); border: 0; border-top: 3px solid var(--ts-red); color: var(--ts-white); font-weight: 700; }
+  #case-pin::after { border-top-color: var(--ts-black); }
+
+  /* ---------- desktop grid: one left column, one right column, same edges ---------- */
+  @media (min-width: 721px) {
+    .address-search, .place-nav, .sb-board { left: var(--ts-edge); width: var(--ts-column); box-sizing: border-box; }
+    .panel { right: var(--ts-edge); top: calc(var(--ts-header) + var(--ts-edge)); width: var(--ts-column); max-height: calc(100dvh - var(--ts-header) - var(--ts-edge) * 2 - 56px); }
+    .map-tools { left: var(--ts-edge); bottom: calc(var(--ts-edge) + 48px); }
+    .status { left: var(--ts-edge); bottom: var(--ts-edge); }
+    .map-caption { left: calc(var(--ts-edge) * 2 + var(--ts-column)); top: calc(var(--ts-header) + var(--ts-edge)); bottom: auto; }
+    .attribution { right: var(--ts-edge); bottom: var(--ts-edge); }
+  }
+
+  /* ---------- phone: the header sign spans the top edge ---------- */
+  @media (max-width: 720px) {
+    header { padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 8px; }
+    .brand { font-size: 17px; }
+    .place-nav button { flex: 0 0 auto; padding: 12px 14px; }
+    .attribution { background: none; }
+  }
+}
+
+/* Boot screen in the same material. */
+html body.building-explorer #loading { background: var(--ts-black); font-family: var(--ts-font); color: var(--ts-white); }
+html body.building-explorer #loading h1 { font-weight: 700; letter-spacing: 0; color: var(--ts-white); }
+html body.building-explorer #loading p, html body.building-explorer #loading .boot-hint { color: var(--ts-soft); letter-spacing: 0; }
+html body.building-explorer #bar { border-radius: 0; }
+html body.building-explorer #bar div { background: var(--ts-white); border-radius: 0; }

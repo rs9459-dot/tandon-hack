@@ -1,4 +1,6 @@
 import { reviewBuildingRecords } from './building-review.js';
+import { renderRecordCard } from './record-card.js';
+import { sourceCoverage } from './record-card-data.js';
 import './building-review-panel.css';
 
 async function fetchGptSummary(bin, { signal } = {}) {
@@ -21,6 +23,7 @@ async function fetchGptSummary(bin, { signal } = {}) {
 export function createBuildingReviewPanel({ review = reviewBuildingRecords, loadPage, onRetry = () => {}, requestSummary = fetchGptSummary } = {}) {
   let records = null, bin = null, controller = null, target = null, snapshot = null;
   let generation = 0, loading = false, failed = false;
+  let address = null;
   let gptBin = null, gptController = null, gptGeneration = 0;
   let gpt = { status: 'idle', snapshot: null };
   function setGptBuilding(nextBin) {
@@ -42,11 +45,12 @@ export function createBuildingReviewPanel({ review = reviewBuildingRecords, load
   function cancel() { controller?.abort(); controller = null; generation++; }
   function paint() {
     if (!target) return;
-    renderBuildingReview(target, gpt.snapshot || snapshot, { bin, loading, failed, onRetry, gpt });
+    renderBuildingReview(target, gpt.snapshot || snapshot, { bin, address, loading, failed, onRetry, gpt });
   }
   function setState(state) {
     target = null;
     const nextBin = /^[1-5]\d{6}$/.test(String(state?.identity?.bin || '')) ? String(state.identity.bin) : null;
+    address = state?.identity?.label || null;
     setGptBuilding(nextBin);
     const nextRecords = nextBin && String(state?.records?.bin) === nextBin ? state.records : null;
     loading = state?.status === 'loading' || !!nextBin && !!state.loadingRecords;
@@ -84,12 +88,14 @@ export function createBuildingReviewPanel({ review = reviewBuildingRecords, load
   return { setState, mount, dispose };
 }
 
-export function renderBuildingReview(container, snapshot, { bin, loading = false, failed = false, onRetry = () => {}, gpt = { status: 'idle', snapshot: null } } = {}) {
+export function renderBuildingReview(container, snapshot, { bin, address, loading = false, failed = false, onRetry = () => {}, gpt = { status: 'idle', snapshot: null } } = {}) {
   const doc = container.ownerDocument;
   const add = (tag, text, parent = container, className) => {
     const node = doc.createElement(tag); node.textContent = text; if (className) node.className = className; parent.append(node); return node;
   };
   const expanded = new Set([...container.querySelectorAll('details[data-review-detail][open]')].map(node => node.dataset.reviewDetail));
+  const sourcesWereOpen = container.querySelector('.building-review-sources')?.open ?? true;
+  const focusKey = container.contains(doc.activeElement) ? doc.activeElement.dataset.reviewFocus : null;
   container.replaceChildren(); container.className = 'building-review';
   container.setAttribute('aria-label', 'Automatic building summary');
   const status = snapshot?.status === 'reviewing' ? 'loading' : snapshot?.status || (failed ? 'error' : 'loading');
@@ -118,17 +124,25 @@ export function renderBuildingReview(container, snapshot, { bin, loading = false
   for (const paragraph of snapshot.paragraphs?.length ? snapshot.paragraphs : [snapshot.summary || '']) {
     add('p', paragraph, container, 'building-review-narrative');
   }
-  const sources = add('details', '', container, 'building-review-sources'); sources.dataset.reviewDetail = 'sources'; sources.open = expanded.has('sources');
-  add('summary', 'Source-by-source review', sources);
+  const sources = add('details', '', container, 'building-review-sources'); sources.dataset.reviewDetail = 'sources'; sources.open = sourcesWereOpen;
+  add('summary', 'Issues, dates and outcomes by source', sources);
   for (const source of sections) {
     const group = add('section', '', sources, 'building-review-source'); group.dataset.source = source.key; group.dataset.status = source.status;
-    add('h4', source.label, group);
-    add('p', source.summary || (source.status === 'error' ? 'This source is unavailable.' : 'Reviewing the published records…'), group, 'building-review-source-summary');
-    add('p', `${Number(source.reviewed || 0).toLocaleString()} of ${source.total == null ? 'unknown' : Number(source.total).toLocaleString()} source records reviewed${source.complete ? '' : ' · incomplete'}`, group, 'building-review-coverage');
+    const sourceNames = { dob: 'Building violations · older records', dobNow: 'Building safety records', ecb: 'Building summonses', complaints: 'Reported complaints', hpd: 'Housing conditions' };
+    add('h4', sourceNames[source.key] || source.label, group);
+    add('p', source.label, group, 'building-review-source-name');
+    const coverage = sourceCoverage(source), notice = add('div', '', group, 'building-review-coverage-box');
+    add('strong', coverage.label, notice);
+    add('p', coverage.detail, notice, 'building-review-coverage');
+    if (coverage.max) {
+      const meter = add('progress', '', notice); meter.max = coverage.max; meter.value = coverage.value;
+      meter.setAttribute('aria-label', `Records read from ${source.label}`);
+    }
+    if (!source.themes?.length) add('p', source.summary || (source.status === 'error' ? 'This source is unavailable.' : 'Reviewing the published records…'), group, 'building-review-source-summary');
     if (source.themes?.length) {
       const list = add('ul', '', group, 'building-review-themes');
       for (const theme of source.themes.slice(0, 6)) {
-        const item = add('li', '', list);
+        const item = add('li', '', list, 'building-review-theme');
         add('strong', theme.label, item);
         const states = [];
         if (theme.active) states.push(`${theme.active} active/open`);
@@ -136,15 +150,15 @@ export function renderBuildingReview(container, snapshot, { bin, loading = false
         if (theme.unknown) states.push(`${theme.unknown} status unclear`);
         if (states.length) add('span', ` — ${states.join(' · ')}`, item);
         if (theme.examples?.length) {
-          const examples = add('details', '', item); examples.dataset.reviewDetail = `${source.key}:${theme.key}`; examples.open = expanded.has(examples.dataset.reviewDetail);
-          add('summary', 'Supporting records', examples);
-          for (const example of theme.examples) {
-            add('p', `#${example.id}: ${example.issue || 'Issue not described.'}`, examples);
-            if (example.explanation) add('p', example.explanation, examples);
-            if (example.publishedStatus || example.status) add('p', `Published status: ${example.publishedStatus || example.status}`, examples);
-            for (const date of example.dates || []) add('p', date, examples);
-            sourceLink(example.sourceUrl, examples, 'Read official record ↗');
+          for (const [index, example] of theme.examples.entries()) {
+            let parent = item;
+            if (index) {
+              parent = add('details', '', item, 'building-review-more'); parent.dataset.reviewDetail = `${source.key}:${theme.key}:${example.id}`;
+              add('summary', `Another record: ${example.issue || example.id}`, parent);
+            }
+            renderRecordCard(add('article', '', parent), example, { bin, address, sourceKey: source.key });
           }
+          if (theme.count > theme.examples.length) add('p', `Showing ${theme.examples.length} example${theme.examples.length === 1 ? '' : 's'} from ${theme.count} records about this issue. The full record list is below.`, item, 'building-review-coverage');
         }
       }
       if (source.themes.length > 6) add('p', `${source.themes.length - 6} additional issue groups are included in this review. The official source contains the full records.`, group, 'building-review-coverage');
@@ -164,8 +178,16 @@ export function renderBuildingReview(container, snapshot, { bin, loading = false
     for (const limitation of snapshot.limitations) add('li', limitation, list);
   }
   if (status === 'partial' || status === 'error') retry();
+  // Progress updates must preserve keyboard position and expanded evidence.
+  for (const detail of container.querySelectorAll('details[data-review-detail]')) {
+    if (expanded.has(detail.dataset.reviewDetail)) detail.open = true;
+    const toggle = detail.querySelector('summary');
+    if (toggle) toggle.dataset.reviewFocus = detail.dataset.reviewDetail;
+  }
+  for (const link of container.querySelectorAll('.record-card-link')) link.dataset.reviewFocus = `link:${link.href}`;
+  if (focusKey) [...container.querySelectorAll('[data-review-focus]')].find(node => node.dataset.reviewFocus === focusKey)?.focus({ preventScroll: true });
   function retry() {
-    const button = add('button', 'Retry automatic review'); button.type = 'button'; button.onclick = onRetry;
+    const button = add('button', 'Retry automatic review'); button.type = 'button'; button.onclick = onRetry; button.dataset.reviewFocus = 'retry';
   }
   function sourceLink(value, parent, label = 'Read official source ↗') {
     try {

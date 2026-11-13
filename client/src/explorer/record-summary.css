@@ -6,3 +6,7 @@
 .live-records .record-summary .record-severity { font-size: 12px; }
 .live-records .record-summary .record-original { margin-top: 6px; font-size: 12px; }
 .live-records .record-summary .record-original summary { min-height: 32px; padding: 6px 0; }
+.live-records .record-summary.record-card { padding: 16px; border: 1px solid #67878f; }
+.live-records .record-summary.record-card .record-issue { font-size: 17px; }
+.live-records .record-list:has(.record-card) { max-height: none; overflow: visible; padding-left: 0; list-style: none; }
+#records-view .record-list:has(.record-card), #explorer .record-list:has(.record-card) { max-height: none; overflow: visible; padding-left: 0; list-style: none; }

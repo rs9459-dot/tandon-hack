@@ -54,7 +54,7 @@ function ingest(source, rows, bin) {
     // this ordering is not a new hazard classification or rating rule.
     if (source.key === 'ecb' && statusState === 'active' && /^(?:CLASS\s*)?1(?:\b|$)/i.test(clean(record.class))) theme.priority = Math.max(theme.priority, 6);
     theme.count++; theme[statusState]++; source.reviewedStatusSummary[statusState]++;
-    const example = { id, issue: summary.issue, explanation: summary.explanation || null, status: summary.status, statusState, publishedStatus: clean(record.status), classification: clean(record.class) || null, severity: summary.severity, date: record.date || null, dates: summary.dates, sourceUrl: record.sourceUrl || source.sourceUrl };
+    const example = { id, issue: summary.issue, explanation: summary.explanation || null, location: summary.location, originalDescription: record.description, status: summary.status, statusState, publishedStatus: clean(record.status), classification: clean(record.class) || null, severity: summary.severity, date: record.date || null, dates: summary.dates, sourceUrl: record.sourceUrl || source.sourceUrl };
     const examples = theme[`${statusState}Examples`];
     if (examples.length < 3) examples.push(example);
     // Keep active/unknown examples before history so a recent resolved record
