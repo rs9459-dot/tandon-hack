@@ -61,9 +61,10 @@ can stop one building or all of them. Repeated bounces or complaints end the sub
 
 A snapshot is the complete list of record IDs and published statuses per source for one BIN, plus the retrieval time
 and the official source URL. Sources: DOB BIS violations, DOB NOW safety violations, DOB OATH/ECB violations, DOB
-complaints and HPD housing violations. The job pages through each source with the explorer's paginated record query
-(#7). A source counts as **complete** only when every record it counted was retrieved. A source too large to page within
-the job's budget is kept but marked incomplete.
+complaints and HPD housing violations. The job pages through each source with `getRecordPage()` from `nyc-api.js` (#7),
+deduplicating by record ID because pages can overlap when a source updates mid-scan. A source counts as **complete** only
+when the deduplicated IDs equal the source's counted total. A source larger than `getRecordPage()`'s maximum offset, or
+than the job's request budget, is kept but marked incomplete.
 
 `snapshotFromRecords()` converts the explorer's `getBuildingRecords()` shape. Because the live panel's 20-record
 preview is usually incomplete, that preview cannot by itself support a "resolved" claim.
