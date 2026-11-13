@@ -18,7 +18,9 @@
     "test:gpt": "node --test server/tests/building-summary.mjs",
     "assets:test": "node client/tools/fetch-test-tiles.mjs",
     "test:records": "node --test client/tools/tests/nyc-api.mjs client/tools/tests/record-summary.mjs client/tools/tests/building-review.mjs",
-    "audit:addresses": "node tools/address-coverage.mjs"
+    "audit:addresses": "node tools/address-coverage.mjs",
+    "audit:pad": "node tools/pad-coverage/audit.mjs",
+    "audit:pad:spot": "node tools/pad-coverage/spot-check.mjs"
   },
   "dependencies": {
     "n8ao": "^2.0.1",

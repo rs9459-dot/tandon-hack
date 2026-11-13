@@ -37,6 +37,10 @@ The November 12 audit found all ten targets:
 
 These expected identities were observed directly in official GeoSearch responses. This is a representative regression sample, not an independent certification of address assignment, a statistical coverage estimate, or an exhaustive citywide test. It checks address discovery; building geometry and record attachment need separate tests.
 
+## Full PAD 26c audit
+
+[PAD coverage](pad-coverage.md) pins PAD release 26c (URL and SHA-256), defines the address denominator (1,555,139 real and vanity addresses after range expansion), and reports per borough, offline and over the full release: predicted GeoSearch presence, valid BINs, official footprints, ambiguity and expansion failures, plus a seeded tile sample for the model join and a 47-query live spot check. Run `npm run audit:pad`. GeoSearch presence there is a model of the index checked by the spot check, not an enumeration of it, and none of it measures records availability or safety.
+
 ## Conditions for an every-address claim
 
 To make a measured completeness claim, first define the denominator: a specific PAD release's real street addresses, excluding or separately classifying pseudo-addresses, non-addressable structures and unit-level mailing addresses. Then normalize the full release with its street-name and parity rules, retain aliases, enumerate the resulting corpus, and reconcile it against the search index in a controlled offline/batch audit. Do not issue millions of queries to the public autocomplete endpoint.

@@ -1,0 +1,19 @@
+11   5 AVENUE                     PF11041001010  N 11   5 AVENUE                                                                                                                                        
+11FIFTH AVENUE                    VS11041001020    12FIFTH AVENUE                                                                                                                                       
+11MUSEUM MILE                     VF11041002010    11MUSEUM MILE                                                                                                                                        
+11RIVERSIDE DRIVE                 PF12969001010   M15RIVERSIDE DRIVE                                                                                                                                    
+11RIVERSIDE DRIVE WEST            VF12969003010   M20RIVERSIDE DRIVE WEST                                                                                                                               
+11RSD                             VS12969001020   M03RSD                                                                                                                                                
+11RSD WEST                        VS12969003020   M08RSD WEST                                                                                                                                           
+11RVRSIDE DRIVE                   VS12969001030   M13RVRSIDE DRIVE                                                                                                                                      
+12BRONX WALK OF FAME WAY          VS23642002020    22BRONX WALK OF FAME WAY                                                                                                                             
+12BX WALK OF FAME WAY             VF23642002010    19BX WALK OF FAME WAY                                                                                                                                
+12GD CONCOURSE                    VS23642001020    12GD CONCOURSE                                                                                                                                       
+12GR CONCOURSE                    VS23642001030    12GR CONCOURSE                                                                                                                                       
+12GRAND CONCOURSE                 PF23642001010    15GRAND CONCOURSE                                                                                                                                    
+12GRANDCONCOURSE                  VS23642001060    14GRANDCONCOURSE                                                                                                                                     
+12THE GRAND CONCOURSE             VS23642001070    19THE GRAND CONCOURSE                                                                                                                                
+14   2 STREET                     PF40505501010  NM11   2 STREET                                                                                                                                        
+14QNS BOULEVARD                   VS45999001020   M13QNS BOULEVARD                                                                                                                                      
+14QUEENS BOULEVARD                PF45999001010   M16QUEENS BOULEVARD                                                                                                                                   
+14SECOND STREET                   VS40505501020   M13SECOND STREET                                                                                                                                      
