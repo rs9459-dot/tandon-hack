@@ -40,3 +40,6 @@ client/public/data/hhp_p2/**
 !server
 !server/building-summary.mjs
 !client/tools/buildingSummaryApi.js
+
+# Production asset manifest build plugin
+!client/tools/releaseAssets.js
