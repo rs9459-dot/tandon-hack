@@ -111,7 +111,7 @@ export function rateBuilding({ bin, records = null, adjacency = null, now = Date
   }
   if (coverage.adjacency !== 'ok') caveats.push('Nearby-work coverage is missing, partial, or stale; an empty view does not establish that no work is happening.');
   caveats.push('Façade assessments, current vacate orders, current stop-work orders, and emergency notices are not comprehensive connected feeds.');
-  caveats.push('This demo rates record-review priority, not structural safety. Grade A is not a safety certification; grade D is not a collapse prediction.');
+  caveats.push('This review prioritizes city records; it does not assess structural safety. Grade A is not a safety certification; grade D is not a collapse prediction.');
   coverage.complete = coverage.recordsMatched && coverage.current && coverage.missing.length === 0 && coverage.adjacency === 'ok';
   const highest = signals.reduce((code, signal) => signal.level > code ? signal.level : code, 'A');
   const code = signals.length ? highest : coverage.complete ? 'A' : 'U';

@@ -1,52 +1,9 @@
-// DOM-only presentation: classification lives in rating.js and remains testable without WebGL.
-export function renderRating(container, rating, levels) {
+// Ratings remain internal review signals. The visible profile leads with the
+// plain-language summary and violation entries, rather than a letter grade.
+export function renderRating(container, rating) {
   container.replaceChildren();
-  container.classList.add('review-rating'); container.dataset.rating = rating.code;
-  const doc = container.ownerDocument;
-  const add = (tag, text, parent = container, className = '') => {
-    const element = doc.createElement(tag); element.textContent = text;
-    if (className) element.className = className;
-    parent.append(element); return element;
-  };
-  add('div', 'RECORD REVIEW PRIORITY · DEMO RULES', container, 'rating-eyebrow');
-  const heading = add('div', '', container, 'rating-heading');
-  add('strong', rating.code, heading, 'rating-code');
-  add('span', rating.label, heading, 'rating-label');
-  if (rating.retrospective) add('p', 'Historical case · reviewed after the incident.', container, 'rating-history');
-  const reasons = add('ul', '', container, 'rating-reasons');
-  for (const reason of (rating.reasons || []).slice(0, 2)) add('li', reason, reasons);
-  add('p', 'A review priority, not an engineering assessment or prediction of collapse.', container, 'rating-notice');
-  if (!rating.coverage?.complete) add('p', 'Partial evidence: some source coverage is pending, unavailable or uncertain.', container, 'rating-notice');
-  const coverageDetails = add('details', '', container);
-  add('summary', 'Coverage & limitations', coverageDetails);
-  const caveats = add('div', '', coverageDetails, 'rating-caveats');
-  for (const caveat of rating.caveats || []) add('p', caveat, caveats);
-  if (rating.reasons?.length > 2) {
-    const more = add('details', '', container); add('summary', 'More contributing records', more);
-    const list = add('ul', '', more);
-    for (const reason of rating.reasons.slice(2)) add('li', reason, list);
-  }
-  const details = add('details', '', container);
-  add('summary', 'How the six levels work', details);
-  const legend = add('ol', '', details, 'rating-legend');
-  for (const level of levels) {
-    const item = add('li', '', legend); item.dataset.level = level.code;
-    add('b', `${level.code} — ${level.label}`, item);
-    if (level.description) add('span', level.description, item);
-  }
-  if (rating.evidence?.length) {
-    const sources = add('details', '', container);
-    add('summary', 'Evidence used for this rating', sources);
-    for (const evidence of rating.evidence) {
-      try {
-        const url = new URL(evidence.url);
-        if (url.protocol !== 'https:') continue;
-        const p = add('p', '', sources), a = add('a', evidence.label, p);
-        a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        if (evidence.date) add('span', ` · ${evidence.date}`, p);
-      } catch { /* Keep unavailable source URLs noninteractive. */ }
-    }
-  }
+  container.hidden = true;
+  container.dataset.rating = rating.code;
 }
 
 export function renderNearby(container, nearby) {
