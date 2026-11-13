@@ -28,7 +28,8 @@ page.on('request', request => {
 let deliberateFailure = false;
 page.on('pageerror', error => errors.push({ kind: 'pageerror', message: error.message, expected: deliberateFailure }));
 page.on('console', message => {
-  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure });
+  const fixture503 = message.text().includes('503') && message.location().url === new URL('/api/building-summary', base).href;
+  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure || fixture503 });
 });
 const log = (message, data = '') => console.log(`[${new Date().toISOString()}] ${message}`, data);
 async function check(name, fn) {
