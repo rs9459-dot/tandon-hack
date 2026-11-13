@@ -9,6 +9,7 @@ __pycache__/
 .venv/
 .cache/
 .vite/
+.vercel/
 *.tsbuildinfo
 
 # ---------------------------------------------------------------- build output

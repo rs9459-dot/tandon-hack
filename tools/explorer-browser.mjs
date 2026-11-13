@@ -1,23 +1,22 @@
 // Browser acceptance checks. Uses an isolated headless Chrome; never attaches to a user's browser.
 // Run while `npm run dev` serves localhost:5219: node tools/explorer-browser.mjs
-import { chromium } from 'playwright';
+import { EXPLORER_URL, launchBrowser, mockNycServices } from './browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const base = process.env.EXPLORER_URL || 'http://127.0.0.1:5219/';
+const base = EXPLORER_URL;
 const output = path.resolve('output/playwright');
 const productionSmoke = process.argv.includes('--production-smoke');
 const includeSimulation = process.argv.includes('--simulation');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  headless: true,
+const browser = await launchBrowser({ headless: true,
   args: ['--enable-webgl', '--ignore-gpu-blocklist'],
 });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
 // Deterministic checks must never call the paid GPT endpoint.
 await context.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'GPT intentionally disabled in this fixture.' } }) }));
+const nycMock = await mockNycServices(context);
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
 page.setDefaultNavigationTimeout(60000);
@@ -282,9 +281,9 @@ try {
 } catch {
   process.exitCode = 1;
 } finally {
-  const report = { base, timestamp: new Date().toISOString(), results, errors };
+  const report = { base, timestamp: new Date().toISOString(), mockedNycRequests: nycMock.requests(), results, errors };
   await fs.writeFile(path.join(output, productionSmoke ? 'browser-production-smoke.json' : 'browser-acceptance.json'), JSON.stringify(report, null, 2));
-  log('RESULTS', { passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).length, consoleErrors: errors.length });
+  log('RESULTS', { passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).length, consoleErrors: errors.length, mockedNycRequests: nycMock.requests() });
   if (errors.length) log('ERRORS', errors.slice(0, 15));
   if (errors.some(error => !error.expected)) process.exitCode = 1;
   await browser.close();
