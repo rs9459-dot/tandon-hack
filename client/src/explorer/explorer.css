@@ -45,6 +45,10 @@
 .fact-grid dd { margin: 0; font-size: 21px; letter-spacing: -.03em; }
 .fact-grid small { font-size: 11px; color: #a9c2c2; }
 .model-id { color: #91aaae; font: 10px ui-monospace, monospace; word-break: break-all; }
+.building-detail-controls { display: grid; gap: 8px; margin: 16px 0; padding: 12px; border: 1px solid #ffffff26; border-radius: 8px; }
+.building-detail-controls label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.building-detail-controls input[type="checkbox"] { width: 20px; height: 20px; min-height: 20px !important; accent-color: #c1ed89; }
+.building-detail-controls small { color: #a9c2c2; line-height: 1.5; font-size: 11px; }
 .coordinates { font-size: 11px; color: #a9c2c2; margin-top: 12px; }
 .notice { border-left: 2px solid #6b8e95; padding-left: 10px; }
 .risk-label { display: inline-flex; align-items: center; gap: 6px; background: #f8796920; color: #ffc0b6; border: 1px solid #f8796950; border-radius: 5px; padding: 5px 7px; font-size: 10px; font-weight: 600; letter-spacing: .035em; }

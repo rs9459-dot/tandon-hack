@@ -12,6 +12,7 @@ import { createAddressSearch } from './search.js';
 import { createLivePanel } from './live-panel.js';
 import { setupMobileUI } from './mobile-ui.js';
 import { getNearbyWork } from './adjacency.js';
+import { createSelectedDetail } from './selected-detail.js';
 
 export const BOROUGHS = [
   { name: 'Manhattan', place: 'Lower Manhattan', lon: -74.011, lat: 40.707 },
@@ -50,6 +51,13 @@ const template = `
       <section class="panel-section" id="model-profile">
         <div class="profile-head"><div class="eyebrow">Selected building</div><button id="clear-selection" class="icon-button" aria-label="Clear building selection">×</button></div>
         <h1 id="building-title"></h1><div id="building-location" class="coordinates"></div>
+        <div class="building-detail-controls">
+          <label><input id="building-detail-enabled" type="checkbox" checked> Original building textures</label>
+          <button id="building-close-up" type="button">Closer view</button>
+          <p id="building-detail-status" role="status"></p>
+          <button id="building-detail-retry" type="button" hidden>Load texture</button>
+          <small>Modeled appearance from the original city renderer; not a photograph of current conditions.</small>
+        </div>
         <div id="review-rating" aria-label="Record review priority"></div>
         <dl class="fact-grid"><div><dt>Modeled height</dt><dd id="height"></dd></div><div><dt>Modeled floors</dt><dd id="floors"></dd></div><div><dt>Footprint area</dt><dd id="area"></dd></div><div><dt>Dataset release</dt><dd><small>${DATASET_VERSION}</small></dd></div></dl>
         <p>Model attributes, which may be estimated. The 3D model may differ from present conditions.</p>
@@ -151,6 +159,19 @@ export function createExplorer({ engine, streamer }) {
   const labels = new Map();
   let storageAvailable = true, locationName = 'Lower Manhattan', activeBorough = 'Manhattan';
   const notify = (message, duration = 6000) => { toast = message; toastUntil = performance.now() + duration; lastStatus = 0; };
+  const detail = createSelectedDetail({ engine, low: document.body.dataset.quality === 'low', onState: state => {
+    $('building-detail-status').textContent = ({ loading: 'Loading detail for this building…', ready: 'Original façade detail · selected building only',
+      'texture-error': 'Surface texture unavailable. Modeled windows remain visible.', 'data-saver': 'Data Saver: window detail is on; surface download is paused.',
+      error: 'Detail could not load. The lightweight map is still available.', limited: 'This complex footprint remains in lightweight mode.', idle: '' })[state.status];
+    $('building-detail-retry').hidden = !['texture-error', 'data-saver', 'error'].includes(state.status);
+    $('building-detail-retry').textContent = state.status === 'data-saver' ? 'Load surface texture' : 'Retry texture';
+  } });
+  $('building-detail-enabled').onchange = event => detail.setEnabled(event.target.checked);
+  $('building-detail-retry').onclick = () => void detail.retry();
+  $('building-close-up').onclick = () => {
+    if (selected) { moveTo(selected.x, selected.z, selected.height, true, selected.baseY); setSheet(false); }
+  };
+  window.__SELECTED_BUILDING_DETAIL = () => detail.stats;
   const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'),
     onRetry: () => connection.retry(), onLoadMore: key => connection.loadMoreRecords(key), onRating: rating => {
       const colors = { U: '#92b8c3', A: '#b1c7d0', B: '#e2c173', C: '#f6a453', D: '#ff7365', E: '#ff395a' };
@@ -226,6 +247,7 @@ export function createExplorer({ engine, streamer }) {
     $('save-building').textContent = selected?.id === saved?.id ? '✓ Watching this building' : saved ? 'Watch this building instead' : 'Watch this building';
   }
   function select(record, options = {}) {
+    void detail.select(record);
     addressController?.abort(); addressGeneration++; pendingOfficial = null;
     connection.clear();
     if (selected?.id !== record?.id) {
