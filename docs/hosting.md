@@ -18,9 +18,11 @@ vercel deploy --prod --yes --scope atrio23s-projects
 ```
 
 `vercel.json` builds at the repository root and publishes `client/dist`.
-`.vercelignore` limits upload to the client and shared renderer build inputs,
-excluding downloaded banks and local environment files. Vercel installs both
-lockfiles. No server, database, account secret, or NYC app token is required.
+`.vercelignore` limits upload to the client, shared renderer, and optional summary
+endpoint build inputs, excluding downloaded banks and local environment files.
+Vercel installs both lockfiles. The core explorer requires no database, account
+secret, or NYC app token. The optional GPT endpoint added in #18 requires a
+server-only `OPENAI_API_KEY`; without it, the app retains its local record summary.
 An optional `VITE_NYC_APP_TOKEN` is a public client identifier, never an account
 secret. Production deployments are public; preview protection is independent.
 
@@ -77,6 +79,37 @@ For rollback, use `vercel rollback <previous-production-deployment-url>` in the
 linked project, then repeat the smoke check against its production domain.
 Alternatively redeploy the previous known-good commit from a clean checkout.
 Keep the previous immutable deployment URL in issue #9 after each release.
+
+## Initial production verification (2026-11-12, New York)
+
+Deployed source: `6ca2f89`; immutable Vercel deployment:
+https://nyc-building-watch-28bxkjrcw-atrio23s-projects.vercel.app/.
+The first cloud build identified an omitted shared `core/` directory; the upload
+list was corrected and a clean build from the exact upload inputs passed.
+The initial successful upload contains 3,634 files / 99,714,858 bytes (about 99.7 MB).
+It contains no downloaded city banks, local environment files, or reports.
+
+The production map/Flatbush smoke check passed with live NYC requests. All eight
+mocked summary checks and all eight texture checks passed against the hosted
+build, including texture failure/retry, phone texture limits, and records-only
+startup without WebGL or city assets. Both the manifest and Flatbush tile matched
+the pinned release listing's SHA-256; MIME types are JSON and octet-stream.
+An unknown tile returns 404. Repeated asset requests verify `no-store` and no
+Vercel cache HIT, preventing cached expiring CDN redirects.
+
+One desktop Chrome run (1440 × 1000, unthrottled, no physical-phone measurement)
+loaded the first nine tiles in 2.67 seconds / 10.87 MB transferred from a fresh
+browser cache. A reload took 1.08 seconds / 10.58 MB with 17 cache hits.
+These are single-run measurements, not a performance guarantee. Warm tile
+transfer remains an optimization item in #9; no claim of whole-bank caching or
+runtime per-file hash verification is made.
+
+During final verification another project session merged #19 and published the
+GPT endpoint from `27b71ef`. The production domain now points to
+https://nyc-building-watch-7i7993sjg-atrio23s-projects.vercel.app/.
+All 19 map behavior assertions and 15 phone/records-only checks passed; the
+unmocked GPT endpoint returned its documented 503 `NOT_CONFIGURED` response.
+Real GPT activation remains tracked in #18, separate from the completed hosting.
 
 References: [external rewrites](https://vercel.com/docs/routing/rewrites),
 [CLI deployments](https://vercel.com/docs/cli/deploy).
