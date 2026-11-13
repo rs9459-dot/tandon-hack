@@ -27,8 +27,12 @@ page.on('request', request => {
 });
 let deliberateFailure = false;
 page.on('pageerror', error => errors.push({ kind: 'pageerror', message: error.message, expected: deliberateFailure }));
+// The browser logs the fixture's deliberate 503 above as a failed resource load; the summary's unavailable state is
+// asserted by the app itself, so only that exact log is expected.
+const disabledSummaryLog = message => /^Failed to load resource: .*\b503\b/.test(message.text())
+  && new URL(message.location()?.url || 'about:blank', base).pathname === '/api/building-summary';
 page.on('console', message => {
-  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure });
+  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure || disabledSummaryLog(message) });
 });
 const log = (message, data = '') => console.log(`[${new Date().toISOString()}] ${message}`, data);
 async function check(name, fn) {
@@ -126,7 +130,9 @@ try {
       assert.equal(stats.mode, 'lightweight');
       assert.ok(stats.maxTiles <= 9 && stats.tiles <= stats.maxTiles, `Tile budget exceeded: ${JSON.stringify(stats)}`);
       assert.ok(stats.geometries <= 20, `Geometry resources leaked: ${JSON.stringify(stats)}`);
-      assert.equal(stats.textures, 0, 'Simple buildings should not allocate texture banks');
+      // Three keeps up to two tiny shared fallback textures since #14 (explorer-textures-browser.mjs measures them at
+      // 16x16 or less); anything more means simple buildings allocated texture banks.
+      assert.ok(stats.textures <= 2, `Simple buildings should not allocate texture banks: ${JSON.stringify(stats)}`);
       assert.ok(stats.calls <= 20, `Too many draw calls: ${JSON.stringify(stats)}`);
       assert.ok(stats.pixels <= 1_000_000, `Drawing buffer exceeds one million pixels: ${JSON.stringify(stats)}`);
       assert.ok(stats.pixelRatio <= 1);
