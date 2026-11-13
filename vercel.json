@@ -11,9 +11,8 @@
   ],
   "headers": [
     { "source": "/:bank(tiles|models|textures)/:path*", "headers": [
-      { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-      { "key": "Vercel-CDN-Cache-Control", "value": "public, max-age=86400" },
-      { "key": "Vercel-Cache-Tag", "value": "valdrada-efff244716ac9c33d03ff01173185077740819c8" }
+      { "key": "Cache-Control", "value": "no-store" },
+      { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
     ] },
     { "source": "/assets/:path*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
     { "source": "/", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
