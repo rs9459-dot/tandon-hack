@@ -21,8 +21,13 @@ export function decodeBuildings(buffer, key) {
   for (const building of buildingsOf(tile)) {
     if (!Number.isFinite(building.height) || building.height <= 0 || building.len < 3) continue;
     // Simplified level ground; modeled heights and original record indices are retained.
-    records.push(buildingRecord(key, { ...building, baseY: 0 }, ring(building.start, building.len),
-      (holes.get(building.i) || []).map(h => ring(h.start, h.len))));
+    const record = buildingRecord(key, { ...building, baseY: 0 }, ring(building.start, building.len),
+      (holes.get(building.i) || []).map(h => ring(h.start, h.len)));
+    // Retain the original renderer's authored material parameters. These are
+    // model appearance attributes, not a claim about the actual current facade.
+    record.facade = Object.fromEntries(['style', 'r', 'g', 'b', 'floorH', 'winW', 'storeH', 'flags', 'blind', 'colorVar', 'lit']
+      .map(name => [name, building[name]]));
+    records.push(record);
   }
   return { records, tile };
 }
@@ -82,13 +87,17 @@ export class LiteStreamer {
       if (this.tiles.get(key) !== record) return;
       const { records, tile } = decodeBuildings(buffer, key);
       const origin = tile.header.origin;
-      const { geometry } = pickingGeometry(records, origin);
+      const { geometry, ranges } = pickingGeometry(records, origin);
       // Fixed per-face colors give depth without lights, shadow maps or shader effects.
       const positions = geometry.attributes.position, colors = new Float32Array(positions.count * 3);
+      let buildingIndex = 0;
       for (let i = 0; i < positions.count; i += 3) {
+        while (buildingIndex < ranges.length - 1 && i / 3 >= ranges[buildingIndex].end) buildingIndex++;
+        const facade = ranges[buildingIndex]?.record.facade;
         const roof = positions.getY(i) === positions.getY(i + 1) && positions.getY(i + 1) === positions.getY(i + 2);
-        const shade = roof ? .68 : Math.abs(positions.getX(i) - positions.getX(i + 1)) > Math.abs(positions.getZ(i) - positions.getZ(i + 1)) ? .42 : .52;
-        for (let j = 0; j < 3; j++) colors.set([shade * .72, shade, shade * 1.02], (i + j) * 3);
+        const shade = roof ? .65 : Math.abs(positions.getX(i) - positions.getX(i + 1)) > Math.abs(positions.getZ(i) - positions.getZ(i + 1)) ? .8 : 1;
+        const rgb = roof ? [.27, .28, .29] : ['r', 'g', 'b'].map(key => ((facade?.[key] ?? 150) / 255) ** 2);
+        for (let j = 0; j < 3; j++) colors.set(rgb.map(value => value * shade), (i + j) * 3);
       }
       geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       const group = new THREE.Group(), mesh = new THREE.Mesh(geometry, this.material);
