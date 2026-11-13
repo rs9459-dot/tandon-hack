@@ -16,6 +16,8 @@ const browser = await chromium.launch({
   args: ['--enable-webgl', '--ignore-gpu-blocklist'],
 });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+// Deterministic checks must never call the paid GPT endpoint.
+await context.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'GPT intentionally disabled in this fixture.' } }) }));
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
 page.setDefaultNavigationTimeout(60000);

@@ -72,3 +72,5 @@ site/
 # Local explorer browser-verification artifacts
 .playwright-cli/
 output/
+.vercel
+.env*

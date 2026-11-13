@@ -48,6 +48,8 @@ async function routeNYC(route) {
 async function newPage(viewport = { width: 390, height: 844 }, noGL = false, mobile = true) {
   await context?.close();
   context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 3 : 2 });
+  // Deterministic checks must never call the paid GPT endpoint.
+  await context.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'GPT intentionally disabled in this fixture.' } }) }));
   await context.route('https://geosearch.planninglabs.nyc/**', routeNYC);
   await context.route('https://data.cityofnewyork.us/**', routeNYC);
   if (noGL) await context.addInitScript(() => {

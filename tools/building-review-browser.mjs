@@ -10,6 +10,7 @@ await fs.mkdir(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
 const results = [], errors = [], requests = [];
+await context.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'Mocked local-only test' } }) }));
 let failOlderPage = false, blockOldPage = false, releaseOldPage = null;
 const specs = {
   '3h2n-5cm9': { key: 'dob', status: 'violation_category', id: 'isn_dob_bis_viol', date: 'issue_date', description: 'description' },

@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lazyAssets } from './tools/lazyAssets.js';
+import { buildingSummaryApi } from './tools/buildingSummaryApi.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -17,10 +18,17 @@ if (process.env.NYC_NOHMR === '1') {
 // Valdrada is the main project. The procedural NYC building generator that
 // lives one directory up (../src: materials, batcher, kit, building modules) is
 // a SUBPROJECT consumed through the `@nyc` alias — see src/world/nycDress.js.
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  // Root .env.local is server-only. VITE_* values remain the only values Vite
+  // exposes to client code; never give the OpenAI key that prefix.
+  const localEnv = loadEnv(mode, path.resolve(here, '..'), '');
+  for (const key of ['OPENAI_API_KEY', 'OPENAI_MODEL', 'NYC_APP_TOKEN']) {
+    if (!process.env[key] && localEnv[key]) process.env[key] = localEnv[key];
+  }
+  return {
   base: './',
   // tiles/models/textures missing from client/public are fetched from the pinned release on first request (tools/lazyAssets.js)
-  plugins: [lazyAssets({ publicDir: path.resolve(here, 'public'), cacheDir: path.resolve(here, '../.cache') })],
+  plugins: [buildingSummaryApi(), lazyAssets({ publicDir: path.resolve(here, 'public'), cacheDir: path.resolve(here, '../.cache') })],
   resolve: {
     alias: { '@nyc': path.resolve(here, '../src') },
   },
@@ -42,4 +50,5 @@ export default defineConfig({
     fs: { allow: [path.resolve(here, '..')] },
   },
   build: { chunkSizeWarningLimit: 1200 },
+  };
 });

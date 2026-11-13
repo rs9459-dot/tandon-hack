@@ -13,7 +13,7 @@ try {
     const check = (name, condition) => { if (!condition) throw new Error(name); checks.push(name); };
     const nextTick = () => new Promise(resolve => setTimeout(resolve, 0));
     const review = (records, options) => new Promise(resolve => jobs.push({ records, ...options, resolve }));
-    const controller = createBuildingReviewPanel({ review });
+    const controller = createBuildingReviewPanel({ review, requestSummary: null });
     const mount = () => { const element = document.createElement('div'); document.body.append(element); controller.mount(element); return element; };
     const recordsA = { bin: '1000001', retrievedAt: '2026-11-12T00:00:00Z', sections: [] };
     const recordsB = { ...recordsA, bin: '1000002' };
