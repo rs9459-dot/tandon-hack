@@ -4,7 +4,6 @@
 // connection, camera) and the flags derived from it. Neighbour grades are loaded
 // by neighbour-board.js.
 import * as THREE from 'three';
-import { project } from '../shared/geo.js';
 import { deriveProblemFlags } from './problem-flags.js';
 import { SIGNAL_KINDS, boardRows } from './signal-rows.js';
 import { createNeighbourBoard } from './neighbour-board.js';
@@ -89,11 +88,7 @@ function mount(api) {
       sites.set(item.bin, item);
     }
     const nearest = [...sites.values()].slice(0, MAX_NEARBY_PINS);
-    for (const item of nearest) {
-      const [x, z] = project(item.longitude, item.latitude);
-      const node = bullet(KIND.nearby); pins.append(node);
-      markers.push({ node, x, y: selected.baseY, z, dx: 0, nearest: item === nearest[0] });
-    }
+    // Nearby permits stay in the details list; floating N pins obscure the map.
     for (const row of rows) {
       if (row.key === 'nearby' && nearest[0]) addRow({ ...row, arrow: true, where: `Nearest: ${nearest[0].address} · ${Math.round(nearest[0].distanceMeters)} m` });
       else addRow(row);
