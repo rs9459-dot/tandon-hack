@@ -12,6 +12,7 @@ import { createAddressSearch } from './search.js';
 import { createLivePanel } from './live-panel.js';
 import { setupMobileUI } from './mobile-ui.js';
 import { getNearbyWork } from './adjacency.js';
+import { createSelectedDetail } from './selected-detail.js';
 
 export const BOROUGHS = [
   { name: 'Manhattan', place: 'Lower Manhattan', lon: -74.011, lat: 40.707 },
@@ -29,7 +30,7 @@ const flagActive = true;
 const template = `
   <header>
     <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21V10h5v11M8 21V3h8v18M16 21V8h5v13M1 21h22M11 7h2M11 11h2M11 15h2"/></svg></div>
-    <div class="brand">NYC <span>Building Watch</span></div>
+    <div class="brand">Safe to Sign <span>NYC</span></div>
     <div class="brand-note">STRUCTURAL SAFETY. FREE WARNINGS.</div>
     <div class="header-actions"><button id="show-case">⚑ Flatbush case</button><button id="go-saved" class="primary" disabled>My building ↗</button></div>
   </header>
@@ -50,19 +51,27 @@ const template = `
       <section class="panel-section" id="model-profile">
         <div class="profile-head"><div class="eyebrow">Selected building</div><button id="clear-selection" class="icon-button" aria-label="Clear building selection">×</button></div>
         <h1 id="building-title"></h1><div id="building-location" class="coordinates"></div>
+        <div id="building-summary" class="live-records" hidden></div>
         <div id="review-rating" aria-label="Record review priority"></div>
+        <details><summary>3D model details</summary><div class="building-detail-controls">
+          <label><input id="building-detail-enabled" type="checkbox" checked> Original building textures</label>
+          <button id="building-close-up" type="button">Closer view</button>
+          <p id="building-detail-status" role="status"></p>
+          <button id="building-detail-retry" type="button" hidden>Load texture</button>
+          <small>Modeled appearance from the original city renderer; not a photograph of current conditions.</small>
+        </div>
         <dl class="fact-grid"><div><dt>Modeled height</dt><dd id="height"></dd></div><div><dt>Modeled floors</dt><dd id="floors"></dd></div><div><dt>Footprint area</dt><dd id="area"></dd></div><div><dt>Dataset release</dt><dd><small>${DATASET_VERSION}</small></dd></div></dl>
         <p>Model attributes, which may be estimated. The 3D model may differ from present conditions.</p>
-        <div class="model-id" id="model-id"></div>
+        <div class="model-id" id="model-id"></div></details>
         <button class="primary wide" id="save-building" style="margin-top:18px">Watch this building</button>
         <p id="storage-note" class="notice" hidden>Saving is unavailable in this browser. You can still explore and inspect buildings.</p>
       </section>
-      <section class="panel-section" id="structural-profile">
+      <details class="panel-section" id="structural-profile"><summary>Coverage and reporting</summary>
         <div class="eyebrow">Structural warning signs</div>
         <dl class="signal-list"><div><dt>Façade inspections</dt><dd>Not connected</dd></div><div><dt>Vacate orders</dt><dd>Not connected</dd></div><div><dt>Stop-work orders</dt><dd>Not connected</dd></div><div><dt>Nearby construction permits</dt><dd id="adjacent-status">Not connected</dd></div></dl>
         <p id="no-safety">No live records are connected. Unknown does not mean safe.</p>
         <button id="open-report" class="wide">Report a concern</button>
-      </section>
+      </details>
       <section class="panel-section" id="live-profile" hidden></section>
       <section class="panel-section danger-section" id="case-profile" hidden>
         <div class="risk-label">⚑ DOCUMENTED COLLAPSE · HISTORICAL</div>
@@ -107,7 +116,7 @@ const template = `
   </aside>
   <div class="map-caption"><b id="place-caption">Lower Manhattan</b><span>Simple city view / five boroughs</span></div>
   <div class="dock">
-  <div class="map-tools"><button id="reset-view">↺ Reset view</button><button id="toggle-guide" aria-expanded="true">Controls</button><button id="toggle-panel" aria-expanded="false">Building details</button><label class="quality-control">Graphics <select id="quality-select" aria-label="Graphics quality"><option value="low">Low GPU</option><option value="balanced">Balanced</option></select></label><a href="/?view=records">Records only</a></div>
+  <div class="map-tools"><button id="reset-view">↺ Reset view</button><button id="toggle-guide" aria-expanded="true">Controls</button><button id="toggle-panel" aria-expanded="false">Building details</button><label class="quality-control">Graphics <select id="quality-select" aria-label="Graphics quality"><option value="low">Low GPU</option><option value="balanced">Balanced</option></select></label><a href="/?view=records">Records only</a><a href="/?view=pricing">Plans</a></div>
   <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><span id="status-text">Loading buildings…</span><button id="retry-assets" hidden>Retry</button></div>
   <div class="attribution"><span id="controls-guide">Drag to orbit · Right-drag to pan · Scroll to zoom · Esc to clear<br></span><a href="https://github.com/mkturkcan/valdrada" target="_blank" rel="noopener noreferrer">Valdrada</a> · NYC Open Data · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><br><a href="/explorer-credits.html" target="_blank" rel="noopener noreferrer">Data & asset credits</a> · <a href="/?mode=simulation">Original simulator</a></div>
   </div>
@@ -151,8 +160,21 @@ export function createExplorer({ engine, streamer }) {
   const labels = new Map();
   let storageAvailable = true, locationName = 'Lower Manhattan', activeBorough = 'Manhattan';
   const notify = (message, duration = 6000) => { toast = message; toastUntil = performance.now() + duration; lastStatus = 0; };
-  const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'),
-    onRetry: () => connection.retry(), onRating: rating => {
+  const detail = createSelectedDetail({ engine, low: document.body.dataset.quality === 'low', onState: state => {
+    $('building-detail-status').textContent = ({ loading: 'Loading detail for this building…', ready: 'Original façade detail · selected building only',
+      'texture-error': 'Surface texture unavailable. Modeled windows remain visible.', 'data-saver': 'Data Saver: window detail is on; surface download is paused.',
+      error: 'Detail could not load. The lightweight map is still available.', limited: 'This complex footprint remains in lightweight mode.', idle: '' })[state.status];
+    $('building-detail-retry').hidden = !['texture-error', 'data-saver', 'error'].includes(state.status);
+    $('building-detail-retry').textContent = state.status === 'data-saver' ? 'Load surface texture' : 'Retry texture';
+  } });
+  $('building-detail-enabled').onchange = event => detail.setEnabled(event.target.checked);
+  $('building-detail-retry').onclick = () => void detail.retry();
+  $('building-close-up').onclick = () => {
+    if (selected) { moveTo(selected.x, selected.z, selected.height, true, selected.baseY); setSheet(false); }
+  };
+  window.__SELECTED_BUILDING_DETAIL = () => detail.stats;
+  const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'), summaryContainer: $('building-summary'),
+    onRetry: () => connection.retry(), onLoadMore: key => connection.loadMoreRecords(key), onRating: rating => {
       const colors = { U: '#92b8c3', A: '#b1c7d0', B: '#e2c173', C: '#f6a453', D: '#ff7365', E: '#ff395a' };
       selectionMaterial.color.set(colors[rating.code] || colors.U);
       engine.invalidate?.();
@@ -226,6 +248,7 @@ export function createExplorer({ engine, streamer }) {
     $('save-building').textContent = selected?.id === saved?.id ? '✓ Watching this building' : saved ? 'Watch this building instead' : 'Watch this building';
   }
   function select(record, options = {}) {
+    void detail.select(record);
     addressController?.abort(); addressGeneration++; pendingOfficial = null;
     connection.clear();
     if (selected?.id !== record?.id) {

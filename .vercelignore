@@ -1,0 +1,45 @@
+# Upload only the browser application's build inputs.
+*
+!package.json
+!package-lock.json
+!vercel.json
+!src
+!src/**
+!core
+!core/**
+!client
+!client/package.json
+!client/package-lock.json
+!client/index.html
+!client/vite.config.js
+!client/src
+!client/src/**
+!client/tools
+!client/tools/lazyAssets.js
+!client/public
+!client/public/**
+# Downloaded banks stay on the pinned external origin.
+client/public/tiles
+client/public/tiles/**
+client/public/tiles_*/**
+client/public/models/**
+client/public/textures/**
+client/public/data/terrain_p1/**
+client/public/data/terrain_p1a/**
+client/public/data/terrain_grade/**
+client/public/data/veg_p1/**
+client/public/data/hhp_p2/**
+**/node_modules/**
+**/.env*
+**/*.log
+**/.DS_Store
+
+# Server-only GPT endpoint and Vite plugin
+!api
+!api/building-summary.js
+!server
+!server/building-summary.mjs
+!client/tools/buildingSummaryApi.js
+
+# Production asset manifest build plugin
+!client/tools/releaseAssets.js

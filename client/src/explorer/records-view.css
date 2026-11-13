@@ -35,6 +35,9 @@ body.records-only #app { position: static; min-height: 100dvh; }
 #records-view .live-records th, #records-view .live-records td { padding: 8px; text-align: left; border-bottom: 1px solid #ffffff20; overflow-wrap: anywhere; }
 #records-view .record-list { max-height: 420px; overflow-y: auto; padding-left: 22px; }
 #records-view .record-list li { margin-bottom: 18px; overflow-wrap: anywhere; }
+#records-view .record-coverage { font-size: 13px; color: #a9c2c2; }
+#records-view .record-page-error { color: #ffb0a3; }
+#records-view .live-records button[aria-disabled="true"] { opacity: .6; cursor: progress; }
 #records-view footer { padding: 10px 0; }
 @media (max-width: 480px) {
   #records-view { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }

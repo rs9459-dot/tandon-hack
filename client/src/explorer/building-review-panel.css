@@ -1,0 +1,26 @@
+.live-records .building-review { margin: 18px 0; padding: 16px; border: 1px solid #6c929c80; border-left: 3px solid #b7dfe6; border-radius: 10px; background: #17353b; color: #edf4f3; overflow-wrap: anywhere; }
+.live-records .building-review h2 { margin: 0 0 5px; font-size: 19px; }
+.live-records .building-review .building-review-eyebrow { margin: 0 0 12px; font-size: 12px; color: #c4d9dc; }
+.live-records .building-review .building-review-progress { margin: 10px 0; font-size: 14px; color: #d4eced; }
+.live-records .building-review .building-review-headline { font-size: 16px; line-height: 1.45; margin: 12px 0 7px; }
+.live-records .building-review .building-review-narrative { line-height: 1.55; font-size: 14px; }
+.live-records .building-review .building-review-source { padding: 12px 0; border-top: 1px solid #ffffff24; }
+.live-records .building-review .building-review-source h4 { margin: 0 0 6px; font-size: 18px; }
+.live-records .building-review .building-review-source p { margin: 6px 0; }
+.live-records .building-review .building-review-coverage, .live-records .building-review .building-review-limitation { font-size: 14px; line-height: 1.6; color: #c5d6d9; }
+.live-records .building-review .building-review-themes { margin: 16px 0; padding-left: 0; list-style: none; font-size: 15px; }
+.live-records .building-review .building-review-themes li { margin: 9px 0; line-height: 1.5; }
+.live-records .building-review details summary { cursor: pointer; box-sizing: border-box; min-height: 44px; padding: 10px 0; font-size: 14px; line-height: 1.6; }
+.live-records .building-review a { display: inline-block; min-height: 44px; box-sizing: border-box; padding: 10px 0; color: #c0eceb; font-size: 14px; }
+.live-records .building-review :focus-visible { outline: 3px solid #d4f29a; outline-offset: 4px; border-radius: 3px; }
+.live-records .building-review .building-review-source-name { font-size: 13px; color: #c5d6d9; }
+.live-records .building-review .building-review-coverage-box { padding: 12px; margin: 12px 0; border: 1px solid #8ea7ab; border-radius: 8px; background: #203e44; }
+.live-records .building-review [data-status="partial"] > .building-review-coverage-box { border-color: #e9c57e; }
+.live-records .building-review progress { display: block; width: 100%; height: 8px; margin-top: 10px; accent-color: #bde5a5; }
+.live-records .building-review .record-card { margin-top: 12px; }
+.live-records .building-review .record-card .record-card-timeline { padding-left: 15px; }
+.live-records .building-review[data-status="loading"] { border-left-color: #c9e990; }
+.live-records .building-review[data-status="partial"], .live-records .building-review[data-status="error"] { border-left-color: #e9c57e; }
+@media (max-width: 640px) { .live-records .building-review { padding: 12px; margin: 14px 0; } }
+.live-records .building-review .building-gpt-status { margin: 8px 0; font-size: 12px; line-height: 1.5; color: #c5d6d9; }
+#building-summary .building-review { margin-top: 14px; }

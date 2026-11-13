@@ -1,0 +1,68 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci && npm ci --prefix client",
+  "buildCommand": "VALDRADA_ASSET_REVISION=efff244716ac9c33d03ff01173185077740819c8 npm run build",
+  "outputDirectory": "client/dist",
+  "rewrites": [
+    {
+      "source": "/tiles/:path*",
+      "destination": "https://huggingface.co/datasets/mehmetkeremturkcan/valdrada/resolve/efff244716ac9c33d03ff01173185077740819c8/Content/tiles/:path*"
+    },
+    {
+      "source": "/models/:path*",
+      "destination": "https://huggingface.co/datasets/mehmetkeremturkcan/valdrada/resolve/efff244716ac9c33d03ff01173185077740819c8/Content/models/:path*"
+    },
+    {
+      "source": "/textures/:path*",
+      "destination": "https://huggingface.co/datasets/mehmetkeremturkcan/valdrada/resolve/efff244716ac9c33d03ff01173185077740819c8/Content/textures/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:bank(tiles|models|textures)/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/asset-index.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/building-summary.js": {
+      "maxDuration": 300
+    }
+  }
+}

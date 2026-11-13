@@ -1180,7 +1180,7 @@ export function makeTileFacadeMaterial() {
   return m;
 }
 
-export function makeFacadeMaterial({ hideTex = null } = {}) {
+export function makeFacadeMaterial({ hideTex = null, textureOverrides = null, signTexture = undefined } = {}) {
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: 0.92, metalness: 0.0,
   });
@@ -1192,16 +1192,19 @@ export function makeFacadeMaterial({ hideTex = null } = {}) {
     sh.uniforms.wet = ENV.wet;
     sh.uniforms.snowA = ENV.snow;
     sh.uniforms.uTimeF = ENV.time;
-    sh.uniforms.t_sgn = { value: fasciaTexture() || nullHideTex() };
-    sh.uniforms.t_brN = { value: GTEX.brN };
-    sh.uniforms.t_brR = { value: GTEX.brR };
+    // A bounded explorer selection can reuse this exact facade shader without
+    // initializing the simulator's texture bank or storefront/font atlas.
+    const facadeTextures = textureOverrides || GTEX;
+    sh.uniforms.t_sgn = { value: signTexture === undefined ? fasciaTexture() || nullHideTex() : signTexture };
+    sh.uniforms.t_brN = { value: facadeTextures.brN };
+    sh.uniforms.t_brR = { value: facadeTextures.brR };
     sh.uniforms.sunDirW = ENV.sunDir;
     sh.uniforms.sunColW = ENV.sunColor;
     sh.uniforms.lbRoof = ENV.lbRoof;   // LB13
     sh.uniforms.lb14Roof = ENV.lb14Roof;   // LB14 — per-roof membrane value + speckle-scale spread (day only)
     skyReflUniforms(sh);
-    for (const k of ['wA', 'wB', 'wC', 'wS', 'wP']) sh.uniforms['t_' + k] = { value: GTEX[k] };
-    gtexRefPush(sh.uniforms); // async KTX2 arrivals refresh these (MEM41: weakly held)
+    for (const k of ['wA', 'wB', 'wC', 'wS', 'wP']) sh.uniforms['t_' + k] = { value: facadeTextures[k] };
+    if (!textureOverrides) gtexRefPush(sh.uniforms); // simulator's async KTX2 arrivals (MEM41)
     sh.defines = sh.defines || {};
     if (FACDEBUG) sh.defines.FACDEBUG = FACDEBUG;
     if (!NO_TOWER_FX) sh.defines.TOWERFX = 1;

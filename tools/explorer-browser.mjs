@@ -1,21 +1,22 @@
 // Browser acceptance checks. Uses an isolated headless Chrome; never attaches to a user's browser.
 // Run while `npm run dev` serves localhost:5219: node tools/explorer-browser.mjs
-import { chromium } from 'playwright';
+import { EXPLORER_URL, launchBrowser, mockNycServices } from './browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const base = process.env.EXPLORER_URL || 'http://127.0.0.1:5219/';
+const base = EXPLORER_URL;
 const output = path.resolve('output/playwright');
 const productionSmoke = process.argv.includes('--production-smoke');
 const includeSimulation = process.argv.includes('--simulation');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  headless: true,
+const browser = await launchBrowser({ headless: true,
   args: ['--enable-webgl', '--ignore-gpu-blocklist'],
 });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+// Deterministic checks must never call the paid GPT endpoint.
+await context.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'GPT intentionally disabled in this fixture.' } }) }));
+const nycMock = await mockNycServices(context);
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
 page.setDefaultNavigationTimeout(60000);
@@ -27,7 +28,8 @@ page.on('request', request => {
 let deliberateFailure = false;
 page.on('pageerror', error => errors.push({ kind: 'pageerror', message: error.message, expected: deliberateFailure }));
 page.on('console', message => {
-  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure });
+  const fixture503 = message.text().includes('503') && message.location().url === new URL('/api/building-summary', base).href;
+  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure || fixture503 });
 });
 const log = (message, data = '') => console.log(`[${new Date().toISOString()}] ${message}`, data);
 async function check(name, fn) {
@@ -125,7 +127,16 @@ try {
       assert.equal(stats.mode, 'lightweight');
       assert.ok(stats.maxTiles <= 9 && stats.tiles <= stats.maxTiles, `Tile budget exceeded: ${JSON.stringify(stats)}`);
       assert.ok(stats.geometries <= 20, `Geometry resources leaked: ${JSON.stringify(stats)}`);
-      assert.equal(stats.textures, 0, 'Simple buildings should not allocate texture banks');
+      // After selected-building detail has rendered, Three retains two tiny shared
+      // fallback textures. The selected facade itself must be fully disposed.
+      assert.ok(stats.textures <= 2, `Selected textures leaked: ${JSON.stringify(stats)}`);
+      const detail = await page.evaluate(() => window.__SELECTED_BUILDING_DETAIL?.());
+      if (detail) {
+        assert.equal(detail.status, 'idle');
+        assert.equal(detail.textureSize, 0);
+        assert.equal(detail.bytes, 0);
+        assert.equal(detail.vertices, 0);
+      }
       assert.ok(stats.calls <= 20, `Too many draw calls: ${JSON.stringify(stats)}`);
       assert.ok(stats.pixels <= 1_000_000, `Drawing buffer exceeds one million pixels: ${JSON.stringify(stats)}`);
       assert.ok(stats.pixelRatio <= 1);
@@ -280,9 +291,9 @@ try {
 } catch {
   process.exitCode = 1;
 } finally {
-  const report = { base, timestamp: new Date().toISOString(), results, errors };
+  const report = { base, timestamp: new Date().toISOString(), mockedNycRequests: nycMock.requests(), results, errors };
   await fs.writeFile(path.join(output, productionSmoke ? 'browser-production-smoke.json' : 'browser-acceptance.json'), JSON.stringify(report, null, 2));
-  log('RESULTS', { passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).length, consoleErrors: errors.length });
+  log('RESULTS', { passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).length, consoleErrors: errors.length, mockedNycRequests: nycMock.requests() });
   if (errors.length) log('ERRORS', errors.slice(0, 15));
   if (errors.some(error => !error.expected)) process.exitCode = 1;
   await browser.close();

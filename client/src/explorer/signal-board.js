@@ -1,46 +1,24 @@
 // Signal board: a street-sign summary of the selected building.
 // One letter and colour per kind of record, pinned on the map and listed with a
 // direction. It only reads the explorer's published state (selection, building
-// connection, camera) and the flags derived from it; it fetches nothing itself.
+// connection, camera) and the flags derived from it. Neighbour grades are loaded
+// by neighbour-board.js.
 import * as THREE from 'three';
-import { project } from '../shared/geo.js';
 import { deriveProblemFlags } from './problem-flags.js';
+import { SIGNAL_KINDS, boardRows } from './signal-rows.js';
+import { createNeighbourBoard } from './neighbour-board.js';
 import './signal-board.css';
+import './transit-skin.css';
 
 const EXPLORER_WAIT_MS = 60000;
 const POLL_MS = 250;
 const MAX_NEARBY_PINS = 6;
 const PIN_SPACING_PX = 34;
-const BOARD_GAP_PX = 12;
-
-/** Letter, colour and wording for each kind of signal, in display order. */
-export const SIGNAL_KINDS = [
-  { key: 'structural', letter: 'S', tone: 'red', group: 'review', where: 'Your building' },
-  { key: 'agency', letter: 'A', tone: 'orange', group: 'review', where: 'Your building' },
-  { key: 'collapse', letter: 'C', tone: 'red', group: 'history', where: 'Your building · documented history' },
-  { key: 'nearby', letter: 'N', tone: 'yellow', group: 'nearby', where: 'Within 100 m' },
-  { key: 'housing', letter: 'H', tone: 'blue', group: 'housing', where: 'Your building · housing conditions' },
-  { key: 'gaps', letter: '?', tone: 'grey', group: 'unknown', where: 'Not checked is not the same as clear' },
-];
+const BOARD_GAP_PX = 8;
+const BOTTOM_DOCK = '.status, .attribution, .map-tools, .panel';
+const LAYOUT_EVERY_FRAMES = 30;
 const KIND = Object.fromEntries(SIGNAL_KINDS.map(kind => [kind.key, kind]));
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-
-/** Collapse the detailed flag list into at most one board row per kind. Pure. */
-export function boardRows(result) {
-  const flags = Array.isArray(result?.flags) ? result.flags : [];
-  const rows = [];
-  const push = (key, title, extra = {}) => rows.push({ ...KIND[key], title, ...extra });
-  const structural = flags.filter(flag => flag.category === 'structural-review');
-  if (structural.length) push('structural', 'Structural terms in active records');
-  for (const flag of flags.filter(flag => flag.category === 'agency-review')) push('agency', flag.title.replace(/^(\d)/, '$1'));
-  if (flags.some(flag => flag.id === 'documented-collapse-history')) push('collapse', 'Documented collapse');
-  const nearby = flags.filter(flag => flag.category === 'nearby-work' && flag.status !== 'expired');
-  if (nearby.length) push('nearby', `${plural(nearby.length, 'permit')} on file nearby`);
-  for (const flag of flags.filter(flag => flag.category === 'housing-context')) push('housing', flag.title);
-  const gaps = flags.filter(flag => flag.category === 'data-gap');
-  if (gaps.length) push('gaps', `${plural(gaps.length, 'thing')} not checked`);
-  return rows;
-}
 
 function mount(api) {
   const root = document.getElementById('explorer');
@@ -52,8 +30,9 @@ function mount(api) {
   pins.className = 'sb-pins'; pins.setAttribute('aria-hidden', 'true');
   root.append(pins, board);
   const title = board.querySelector('.sb-title'), sub = board.querySelector('.sb-sub'), list = board.querySelector('.sb-rows');
+  const neighbours = createNeighbourBoard({ api, container: board });
   const point = new THREE.Vector3();
-  let seenState = null, seenSelected = null, markers = [], nearestArrow = null;
+  let seenState = null, seenSelected = null, markers = [], nearestArrow = null, frames = 0;
 
   const bullet = kind => {
     const node = document.createElement('i');
@@ -100,7 +79,7 @@ function mount(api) {
     const own = signals.filter(row => row.key !== 'nearby');
     own.forEach((row, index) => {
       const node = bullet(row); pins.append(node);
-      markers.push({ node, x: selected.x, y: top, z: selected.z, dx: (index - (own.length - 1) / 2) * PIN_SPACING_PX });
+      markers.push({ node, x: selected.x, y: top, z: selected.z, dx: (index - (own.length - 1) / 2) * PIN_SPACING_PX, own: true });
     });
     // One pin per nearby property with a permit on file, nearest first.
     const sites = new Map();
@@ -109,11 +88,7 @@ function mount(api) {
       sites.set(item.bin, item);
     }
     const nearest = [...sites.values()].slice(0, MAX_NEARBY_PINS);
-    for (const item of nearest) {
-      const [x, z] = project(item.longitude, item.latitude);
-      const node = bullet(KIND.nearby); pins.append(node);
-      markers.push({ node, x, y: selected.baseY, z, dx: 0, nearest: item === nearest[0] });
-    }
+    // Nearby permits stay in the details list; floating N pins obscure the map.
     for (const row of rows) {
       if (row.key === 'nearby' && nearest[0]) addRow({ ...row, arrow: true, where: `Nearest: ${nearest[0].address} · ${Math.round(nearest[0].distanceMeters)} m` });
       else addRow(row);
@@ -131,20 +106,28 @@ function mount(api) {
     for (const marker of markers) {
       const at = toScreen(marker.x, marker.y, marker.z);
       marker.node.style.visibility = at.visible ? 'visible' : 'hidden';
-      marker.node.style.transform = `translate(${Math.round(at.x + marker.dx)}px, ${Math.round(at.y)}px) translate(-50%, -120%)`;
+      marker.node.style.transform = `translate(${Math.round(at.x + marker.dx)}px, ${Math.round(at.y)}px) translate(-50%, ${marker.own ? '25%' : '-50%'})`;
       if (marker.nearest && nearestArrow) nearestArrow.style.transform = `rotate(${Math.atan2(at.y - home.y, at.x - home.x)}rad)`;
     }
   }
+  // Desktop: the board hangs under the borough bar. Phone: it docks above
+  // whatever the host layout keeps along the bottom edge, measured, not assumed.
   function layout() {
     const nav = root.querySelector('.place-nav');
     if (nav) board.style.setProperty('--sb-top', `${Math.ceil(nav.getBoundingClientRect().bottom + BOARD_GAP_PX)}px`);
+    let floor = innerHeight;
+    for (const node of root.querySelectorAll(BOTTOM_DOCK)) {
+      const box = node.getBoundingClientRect();
+      if (box.height > 0 && box.top > innerHeight / 2) floor = Math.min(floor, box.top);
+    }
+    board.style.setProperty('--sb-bottom', `${Math.ceil(innerHeight - floor + BOARD_GAP_PX)}px`);
   }
   function frame() {
     const state = api.connection?.state, selected = api.selected;
     if (state !== seenState || selected !== seenSelected) {
       seenState = state; seenSelected = selected;
-      render(state, selected); layout();
-    }
+      render(state, selected); neighbours.update(state, selected); layout();
+    } else if (selected && ++frames % LAYOUT_EVERY_FRAMES === 0) layout();
     place();
     requestAnimationFrame(frame);
   }

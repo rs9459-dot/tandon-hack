@@ -1,0 +1,53 @@
+// Browser-side lifecycle checks use an injected reviewer and make no city calls.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+const base = process.env.EXPLORER_URL || 'http://127.0.0.1:5219/';
+const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+try {
+  const page = await browser.newPage();
+  await page.route('https://**/*', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.goto(`${base}?view=records`);
+  const result = await page.evaluate(async () => {
+    const { createBuildingReviewPanel, renderBuildingReview } = await import('/src/explorer/building-review-panel.js');
+    const jobs = [], checks = [];
+    const check = (name, condition) => { if (!condition) throw new Error(name); checks.push(name); };
+    const nextTick = () => new Promise(resolve => setTimeout(resolve, 0));
+    const review = (records, options) => new Promise(resolve => jobs.push({ records, ...options, resolve }));
+    const controller = createBuildingReviewPanel({ review, requestSummary: null });
+    const mount = () => { const element = document.createElement('div'); document.body.append(element); controller.mount(element); return element; };
+    const recordsA = { bin: '1000001', retrievedAt: '2026-11-12T00:00:00Z', sections: [] };
+    const recordsB = { ...recordsA, bin: '1000002' };
+    const snapshot = (bin, status, summary) => ({ bin, status, summary, headline: 'Test review', sections: [], limitations: [] });
+    const stateA = { identity: { bin: '1000001' }, records: recordsA };
+    controller.setState(stateA); let target = mount(); await nextTick();
+    jobs[0].onProgress(snapshot('1000001', 'reviewing', 'A review in progress'));
+    controller.setState({ ...stateA, adjacency: { status: 'ok', items: [] }, identity: { ...stateA.identity, label: 'Address arrived' } });
+    target.remove(); target = mount(); await nextTick();
+    check('adjacency and address updates retain the same scan and its progress', jobs.length === 1 && !jobs[0].signal.aborted && target.textContent.includes('A review in progress'));
+    controller.setState({ ...stateA, records: { ...recordsA, sections: [{ key: 'dob', records: [], paging: { loading: true } }] } }); target.remove(); target = mount(); await nextTick();
+    check('manual pagination clones preserve the source-snapshot review', jobs.length === 1 && !jobs[0].signal.aborted);
+    controller.setState({ identity: { bin: '1000002' }, records: recordsB }); target.remove(); target = mount(); await nextTick();
+    check('selection change aborts the previous request', jobs[0].signal.aborted && jobs.length === 2);
+    jobs[0].onProgress(snapshot('1000001', 'complete', 'WRONG BUILDING'));
+    jobs[0].resolve(snapshot('1000001', 'complete', 'WRONG BUILDING'));
+    jobs[1].resolve(snapshot('1000002', 'complete', 'B verified review'));
+    await nextTick();
+    check('late results cannot replace the selected building', target.dataset.bin === '1000002' && target.dataset.status === 'complete' && !target.textContent.includes('WRONG BUILDING') && target.textContent.includes('B verified review'));
+    controller.setState({ identity: { bin: '1000002' }, records: { ...recordsB, retrievedAt: '2026-11-12T00:05:00Z' } }); target.remove(); target = mount(); await nextTick();
+    check('a fresh snapshot starts a new review for the same building', jobs.length === 3 && jobs[1].signal.aborted);
+    controller.setState({ status: 'idle', identity: null, records: null });
+    jobs[2].onProgress(snapshot('1000002', 'complete', 'STALE CLEARED'));
+    jobs[2].resolve(snapshot('1000002', 'complete', 'STALE CLEARED')); await nextTick();
+    check('clearing selection cancels pending review', jobs[2].signal.aborted && !target.textContent.includes('STALE CLEARED'));
+    const display = document.createElement('div');
+    const data = { ...snapshot('1000002', 'complete', 'Summary'), sections: [{ key: 'dob', label: 'DOB', status: 'complete', complete: true, total: 1, reviewed: 1, summary: 'One record', themes: [{ key: 'other', label: 'Conditions', active: 1, examples: [{ id: 'record', issue: '<script>bad()</script>', publishedStatus: 'ACTIVE', sourceUrl: 'javascript:alert(1)' }] }] }] };
+    renderBuildingReview(display, data, { bin: '1000002' });
+    display.querySelector('details[data-review-detail="sources"]').open = true;
+    renderBuildingReview(display, data, { bin: '1000002' });
+    check('progress redraws preserve expanded evidence and escape source text', display.querySelector('details[data-review-detail="sources"]').open && !display.querySelector('script') && !display.querySelector('a[href^="javascript:"]') && display.textContent.includes('<script>bad()</script>'));
+    controller.dispose();
+    return checks;
+  });
+  assert.equal(result.length, 7);
+  for (const check of result) console.log(`PASS ${check}`);
+} finally { await browser.close(); }

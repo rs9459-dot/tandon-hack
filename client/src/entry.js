@@ -1,4 +1,9 @@
 // Apply explorer defaults before the renderer's modules read URL switches.
+import { installAssetSource, IMAGE_EXTENSIONS } from './asset-source.js';
+// A production build without bundled city banks reads them from its pinned release (#9); before any asset request.
+const assetSource = installAssetSource(typeof __ASSET_SOURCE__ === 'undefined' ? null : __ASSET_SOURCE__);
+// three.js decodes jpg/png through <img>, which bypasses fetch: point those at the release directly (CORS-enabled)
+const routeImages = manager => { if (assetSource) manager.setURLModifier(url => IMAGE_EXTENSIONS.test(url.split(/[?#]/)[0]) ? assetSource.urlFor(url) : url); };
 import { choosePerformanceProfile, performanceDefaults } from './explorer/performance.js';
 const url = new URL(location.href);
 const legacy = url.searchParams.get('mode') === 'simulation' || ['api', 'record', 'shot', 'play', 'showcase', 'fly'].some(k => url.searchParams.has(k));
@@ -9,7 +14,7 @@ if (legacy && url.searchParams.has('explorer')) {
 }
 if (explorer) {
   document.body.classList.add('building-explorer');
-  document.title = 'NYC Building Watch';
+  document.title = 'Safe to Sign NYC';
   const profile = choosePerformanceProfile({ quality: url.searchParams.get('quality'),
     coarsePointer: matchMedia('(pointer: coarse)').matches, viewportWidth: innerWidth,
     deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency,
@@ -35,7 +40,7 @@ if (explorer) {
     url.searchParams.set('noshadow', '1');
   }
   history.replaceState(null, '', url);
-  document.querySelector('#loading h1').textContent = 'NYC Building Watch';
+  document.querySelector('#loading h1').textContent = 'Safe to Sign NYC';
   document.querySelector('#loading p').textContent = 'Opening the lightweight neighborhood map…';
   const hint = document.createElement('span');
   hint.className = 'boot-hint'; hint.textContent = 'Simple building shapes. Nearby tiles only.';
@@ -57,7 +62,11 @@ window.addEventListener('city-boot-error', e => fail('City assets could not load
 const openRecords = fallback => import('./explorer/records-view.js')
   .then(({ startRecordsView }) => startRecordsView({ fallback }))
   .catch(error => { console.error(error); fail('The records view could not start. Check your connection and retry.'); });
-if (explorer && url.searchParams.get('view') === 'records') {
+if (explorer && url.searchParams.get('view') === 'pricing') {
+  // Plans never create a graphics context or download city tiles.
+  await import('./explorer/pricing-view.js').then(({ startPricingView }) => startPricingView())
+    .catch(error => { console.error(error); fail('The plans page could not load. Please retry.'); });
+} else if (explorer && url.searchParams.get('view') === 'records') {
   // This branch deliberately precedes canvas creation: records never need WebGL.
   await openRecords(false);
 } else {
@@ -68,12 +77,14 @@ if (!context) {
   else fail('This demo needs WebGL2. Enable browser hardware acceleration or use a WebGL2-capable browser.', false);
 } else if (explorer) {
   // Do not import the simulation graph, facade shaders, models or textures in the default viewer.
-  import('./explorer/lite.js').then(({ startLiteExplorer }) => startLiteExplorer(canvas, context))
+  (assetSource ? import('three').then(({ DefaultLoadingManager }) => routeImages(DefaultLoadingManager)) : Promise.resolve())
+    .then(() => import('./explorer/lite.js')).then(({ startLiteExplorer }) => startLiteExplorer(canvas, context))
     .then(() => import('./explorer/signal-board.js'))
     .catch(error => { console.error(error); fail('The map could not start. Check the city tiles and retry.'); });
 } else {
   context.getExtension('WEBGL_lose_context')?.loseContext();
   const { DefaultLoadingManager } = await import('three');
+  routeImages(DefaultLoadingManager);
   window.__CITY_ASSET_ERRORS = new Set();
   DefaultLoadingManager.onError = url => {
     window.__CITY_ASSET_ERRORS.add(url);
