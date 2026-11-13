@@ -30,7 +30,7 @@ const flagActive = true;
 const template = `
   <header>
     <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21V10h5v11M8 21V3h8v18M16 21V8h5v13M1 21h22M11 7h2M11 11h2M11 15h2"/></svg></div>
-    <div class="brand">NYC <span>Building Watch</span></div>
+    <div class="brand">Safe to <span>Sign</span></div>
     <div class="brand-note">STRUCTURAL SAFETY. FREE WARNINGS.</div>
     <div class="header-actions"><button id="show-case">⚑ Flatbush case</button><button id="go-saved" class="primary" disabled>My building ↗</button></div>
   </header>

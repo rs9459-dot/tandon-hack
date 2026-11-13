@@ -9,11 +9,11 @@ const VALID_BIN = /^[1-5]\d{6}$/;
 /** An address/records route that never imports the map or creates a graphics context. */
 export function startRecordsView({ fallback = false } = {}) {
   document.body.classList.add('building-explorer', 'records-only');
-  document.title = 'Building Watch · NYC records';
+  document.title = 'Safe to Sign · NYC records';
   const app = document.getElementById('app');
   const root = document.createElement('main'); root.id = 'records-view';
   root.innerHTML = `
-    <header class="records-header"><div><p class="records-eyebrow">NYC · Five boroughs</p><h1>Building Watch</h1></div><a id="records-map-link" href="/?quality=low">Open 3D map</a></header>
+    <header class="records-header"><div><p class="records-eyebrow">NYC · Five boroughs</p><h1>Safe to Sign</h1></div><a id="records-map-link" href="/?quality=low">Open 3D map</a></header>
     <section class="records-intro"><h2>Find your building.</h2><p>Search an address or enter a Building Identification Number (BIN) to read official NYC records. This view works without loading the 3D city.</p><p id="records-fallback" class="records-notice" hidden>The 3D map is unavailable on this device. You can still search and read building records here.</p></section>
     <section class="records-search" aria-label="Find a building"><div id="records-address-search" class="address-search"></div>
       <details class="records-bin"><summary>Have a building BIN?</summary><form id="records-bin-form"><label for="records-bin-input">Seven-digit NYC BIN</label><div class="records-bin-row"><input id="records-bin-input" type="text" inputmode="numeric" pattern="[1-5][0-9]{6}" maxlength="7" placeholder="3120364" required /><button type="submit">Open BIN</button></div></form><p id="records-bin-status" role="status"></p></details>

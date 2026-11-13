@@ -9,7 +9,7 @@ if (legacy && url.searchParams.has('explorer')) {
 }
 if (explorer) {
   document.body.classList.add('building-explorer');
-  document.title = 'NYC Building Watch';
+  document.title = 'Safe to Sign';
   const profile = choosePerformanceProfile({ quality: url.searchParams.get('quality'),
     coarsePointer: matchMedia('(pointer: coarse)').matches, viewportWidth: innerWidth,
     deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency,
@@ -35,7 +35,7 @@ if (explorer) {
     url.searchParams.set('noshadow', '1');
   }
   history.replaceState(null, '', url);
-  document.querySelector('#loading h1').textContent = 'NYC Building Watch';
+  document.querySelector('#loading h1').textContent = 'Safe to Sign';
   document.querySelector('#loading p').textContent = 'Opening the lightweight neighborhood map…';
   const hint = document.createElement('span');
   hint.className = 'boot-hint'; hint.textContent = 'Simple building shapes. Nearby tiles only.';
