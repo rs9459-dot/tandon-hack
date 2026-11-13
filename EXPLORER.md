@@ -73,7 +73,7 @@ npm run test:ratings
 npm run build
 ```
 
-Run `npm run audit:addresses` for the live, representative five-borough address audit (internet required). This is a smoke check, not an exhaustive census. With the development server running, `node tools/address-browser.mjs` verifies automatic DOB pulls, explicit refresh, and missing-BIN behavior using deterministic API fixtures.
+Run `npm run audit:addresses` for the live, representative five-borough address audit (internet required). This is a smoke check, not an exhaustive census. `npm run audit:pad` runs the offline audit against the pinned PAD 26c release (per-borough address, BIN, footprint and sampled model-join counts; see [PAD coverage](docs/pad-coverage.md)); it downloads about 0.5 GB into `.cache/address-coverage` once. With the development server running, `node tools/address-browser.mjs` verifies automatic DOB pulls, explicit refresh, and missing-BIN behavior using deterministic API fixtures.
 
 With the dev server running and Google Chrome installed in `/Applications` on this Mac, run `npm run test:browser` for the isolated headless browser acceptance suite. It covers all five boroughs, actual map clicks, saved-building persistence, retry recovery, blocked storage, bounded rendering resources, and the WebGL2 fallback. The heavy simulator compatibility check is opt-in: `npm run test:browser -- --simulation`. Screenshots and the results report are written to the ignored `output/playwright/` folder.
 

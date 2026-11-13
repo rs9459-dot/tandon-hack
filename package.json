@@ -15,7 +15,9 @@
     "test:browser": "node tools/explorer-browser.mjs",
     "test:addresses": "node --test client/tools/tests/address*.mjs client/tools/tests/identity.mjs client/tools/tests/connection*.mjs client/tools/tests/nyc-api.mjs",
     "test:ratings": "node --test client/tools/tests/rating.mjs client/tools/tests/adjacency.mjs",
-    "audit:addresses": "node tools/address-coverage.mjs"
+    "audit:addresses": "node tools/address-coverage.mjs",
+    "audit:pad": "node tools/pad-coverage/audit.mjs",
+    "audit:pad:spot": "node tools/pad-coverage/spot-check.mjs"
   },
   "dependencies": {
     "n8ao": "^2.0.1",
