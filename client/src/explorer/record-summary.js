@@ -44,6 +44,7 @@ function issueText(key, record) {
   // Expand only explicit descriptions. Do not infer an allegation from a code,
   // keywords inside a negation, or a later disposition comment.
   if (['dob', 'dobNow'].includes(key)) {
+    if (/^CYCLE\s+\d+[A-C]?\s+UNSAFE REPORT FILED\.?$/i.test(description)) return 'Unsafe exterior wall report filed';
     const year = description.match(/\b(?:19|20)\d{2}\b/)?.[0];
     const cycle = year ? ` for ${year}` : '';
     if (/^FAILURE TO (?:SUBMIT|FILE) (?:AN? )?(?:EER|ENERGY EFFICIENCY REPORT)\b/i.test(description)) return `Missing energy efficiency report${cycle}.`;
@@ -99,6 +100,8 @@ function statusText(key, record) {
 function explanationText(key, record) {
   const description = clean(record.description);
   if (['dob', 'dobNow'].includes(key)) {
+    const unsafeCycle = description.match(/^CYCLE\s+(\d+[A-C]?)\s+UNSAFE REPORT FILED\.?$/i);
+    if (unsafeCycle) return `An inspection report described unsafe conditions on the building’s outside walls. “Cycle ${unsafeCycle[1].toUpperCase()}” names the inspection filing period. This historical record does not tell us the condition of the walls today.`;
     if (/^FAILURE TO (?:SUBMIT|FILE) (?:AN? )?(?:EER|ENERGY EFFICIENCY REPORT)\b/i.test(description)) return 'The agency recorded a missing report about the building’s energy audit and system performance. This record is about reporting compliance; it does not describe a structural defect.';
     if (/^FAILURE TO FILE BENCHMARKING REPORT\b/i.test(description)) return 'The agency recorded a missing report of building energy use. A reporting violation does not, on its own, describe a structural defect.';
     if (/^FAILURE TO DISPLAY ENERGY EFFICIENCY SCORE AND ENERGY EFFICIENCY GRADE\b/i.test(description)) return 'This concerns displaying the building’s energy rating label. It is separate from an assessment of structural safety.';
@@ -158,5 +161,13 @@ function severityText(key, record) {
 }
 
 export function summarizeRecord(sectionKey, record = {}) {
-  return { issue: issueText(sectionKey, record), explanation: explanationText(sectionKey, record), status: statusText(sectionKey, record), dates: dateLines(sectionKey, record), severity: severityText(sectionKey, record) };
+  const description = clean(record.description);
+  // Preserve only locations actually named in the record, never a nearby address.
+  const apartment = description.match(/\bAPT\s+([A-Z0-9-]+)\s*(?:,\s*(\d+(?:ST|ND|RD|TH)\s+(?:STORY|FLOOR)))?/i)
+    || description.match(/\bAPARTMENT\s+([A-Z0-9-]*\d[A-Z0-9-]*)\s*(?:,\s*(\d+(?:ST|ND|RD|TH)\s+(?:STORY|FLOOR)))?/i);
+  const hall = description.match(/\bPUBLIC HALL(?:,\s*\d+(?:ST|ND|RD|TH)\s+STORY)?/i);
+  const facade = ['dob', 'dobNow'].includes(sectionKey) && /^CYCLE\s+\d+[A-C]?\s+UNSAFE REPORT FILED\.?$/i.test(description);
+  const location = apartment ? `Apartment ${apartment[1].toUpperCase()}${apartment[2] ? `, ${apartment[2].toLowerCase()}` : ''}`
+    : hall ? sentence(hall[0].toLowerCase()) : facade ? 'Building exterior; the exact wall or floor is not listed.' : null;
+  return { issue: issueText(sectionKey, record), explanation: explanationText(sectionKey, record), status: statusText(sectionKey, record), dates: dateLines(sectionKey, record), severity: severityText(sectionKey, record), location };
 }
