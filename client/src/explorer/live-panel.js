@@ -73,17 +73,18 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
     if (state.status === 'error' || state.recordsError) retry();
     if (state.status === 'unmatched') element('p', 'No records have been attached to this model. Unknown does not mean safe.');
     if (state.loadingRecords) element('p', 'Automatically fetching DOB and NYC records for this BIN…').setAttribute('role', 'status');
-    renderProblemFlags(container, state);
-    if (state.identity?.bin) renderNearby(container, state.adjacency);
+    const context = element('details', ''); element('summary', 'Nearby work and data coverage', context);
+    renderProblemFlags(context, state);
+    if (state.identity?.bin) renderNearby(context, state.adjacency);
     if (!state.records) return;
     if (String(state.records.bin) !== String(state.identity?.bin)) {
       element('p', 'These records do not match the selected building. Retry to retrieve its records.'); retry(); return;
     }
     element('p', `Retrieved ${new Date(state.records.retrievedAt).toLocaleString('en-US', { timeZone: 'America/New_York' })} (New York time).`);
-    element('p', 'Loaded automatically from NYC Open Data. Agency publication can lag events. Sources may overlap; their totals are not added together. These records are not a structural safety assessment.');
+
     retry('Refresh official records');
-    element('h2', 'Issues and resolution history');
-    element('p', 'Each record explains the reported issue and its published status. Dates describe agency records; closure or certification does not by itself verify that a condition was repaired.');
+    element('h2', 'Violation list');
+
     let failed = false;
     const order = ['dob', 'dobNow', 'ecb', 'facade', 'complaints', 'hpd'];
     for (const section of [...(state.records.sections || [])].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))) {
@@ -92,7 +93,8 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
       sourceLink(section.sourceUrl, group);
       if (section.status !== 'ok') { failed = true; element('p', section.error || 'This source is unavailable.', group); continue; }
       element('p', section.total === 0 ? 'No records returned by this source. This does not establish safety.' : `${section.total} records returned by this source.`, group);
-      const counts = element('ul', '', group);
+      const countsDetails = element('details', '', group); element('summary', 'Status counts', countsDetails);
+      const counts = element('ul', '', countsDetails);
       for (const row of section.counts || []) element('li', `${row.status}${row.class ? ` · Class ${row.class}` : ''}: ${row.count}`, counts);
       if (section.records?.length) {
         const details = element('details', '', group), listKey = `${state.records.bin}:${section.key}`;

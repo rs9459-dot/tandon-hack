@@ -94,7 +94,7 @@ export function renderBuildingReview(container, snapshot, { bin, address, loadin
     const node = doc.createElement(tag); node.textContent = text; if (className) node.className = className; parent.append(node); return node;
   };
   const expanded = new Set([...container.querySelectorAll('details[data-review-detail][open]')].map(node => node.dataset.reviewDetail));
-  const sourcesWereOpen = container.querySelector('.building-review-sources')?.open ?? true;
+  const sourcesWereOpen = container.querySelector('.building-review-sources')?.open ?? false;
   const focusKey = container.contains(doc.activeElement) ? doc.activeElement.dataset.reviewFocus : null;
   container.replaceChildren(); container.className = 'building-review';
   container.setAttribute('aria-label', 'Automatic building summary');
@@ -102,8 +102,8 @@ export function renderBuildingReview(container, snapshot, { bin, address, loadin
   container.dataset.mode = gpt.snapshot ? 'gpt' : 'local'; container.dataset.gptStatus = gpt.status;
   container.dataset.status = status; container.dataset.bin = String(bin || snapshot?.bin || '');
   container.setAttribute('aria-busy', String(status === 'loading'));
-  add('h2', gpt.snapshot ? 'GPT building summary' : 'Building summary');
-  add('p', gpt.snapshot ? 'GPT summary based on official city records' : 'Local summary of official city records', container, 'building-review-eyebrow');
+  add('h2', 'Summary');
+  add('p', 'Based on city records', container, 'building-review-eyebrow');
   if (gpt.status === 'loading') add('p', 'Reading official records and preparing a GPT summary…', container, 'building-gpt-status').setAttribute('role', 'status');
   else if (['unavailable', 'error'].includes(gpt.status)) add('p', 'GPT summary is unavailable. Showing the local record summary.', container, 'building-gpt-status');
   const progress = add('p', '', container, 'building-review-progress');
@@ -120,12 +120,25 @@ export function renderBuildingReview(container, snapshot, { bin, address, loadin
     : status === 'complete'
       ? `Review complete · ${reviewed.toLocaleString()} source rows read.`
       : `Partial review · ${reviewed.toLocaleString()} source rows read. Coverage is incomplete; see source details.`;
-  add('h3', snapshot.headline || 'What the records say', container, 'building-review-headline');
-  for (const paragraph of snapshot.paragraphs?.length ? snapshot.paragraphs : [snapshot.summary || '']) {
-    add('p', paragraph, container, 'building-review-narrative');
+  const activeTopics = [...new Set(sections.flatMap(source => (source.themes || []).filter(theme => theme.active).map(theme => theme.label.toLowerCase())))];
+  const pastTopics = [...new Set(sections.flatMap(source => (source.themes || []).filter(theme => theme.resolved).map(theme => theme.label.toLowerCase())))];
+  const paragraphs = snapshot.paragraphs?.length ? snapshot.paragraphs : [snapshot.summary || ''];
+  const longSummary = paragraphs.join(' ').split(/\s+/).length > 120;
+  const brief = activeTopics.length
+    ? `Open records concern ${activeTopics.slice(0, 3).join(', ')}${activeTopics.length > 3 ? ' and other issues' : ''}.`
+    : pastTopics.length ? 'The records read so far show closed or resolved issues.' : 'No issues have been identified in the records read so far.';
+  if (longSummary) {
+    add('p', brief, container, 'building-review-narrative');
+    if (pastTopics.length) add('p', `Past records include ${pastTopics.slice(0, 2).join(' and ')}. See the violation list for dates and outcomes.`, container, 'building-review-narrative');
+  } else for (const paragraph of paragraphs) add('p', paragraph, container, 'building-review-narrative');
+  add('p', `Records are not a safety inspection.${status === 'complete' ? '' : ' Some records have not been checked yet.'}`, container, 'building-review-limitation');
+  if (longSummary) {
+    const full = add('details', '', container); full.dataset.reviewDetail = 'full-summary';
+    add('summary', 'Read full summary', full);
+    for (const paragraph of paragraphs) add('p', paragraph, full);
   }
   const sources = add('details', '', container, 'building-review-sources'); sources.dataset.reviewDetail = 'sources'; sources.open = sourcesWereOpen;
-  add('summary', 'Issues, dates and outcomes by source', sources);
+  add('summary', 'Sources and review details', sources);
   for (const source of sections) {
     const group = add('section', '', sources, 'building-review-source'); group.dataset.source = source.key; group.dataset.status = source.status;
     const sourceNames = { dob: 'Building violations · older records', dobNow: 'Building safety records', ecb: 'Building summonses', complaints: 'Reported complaints', hpd: 'Housing conditions' };

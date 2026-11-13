@@ -12,7 +12,10 @@ export function renderRecordCard(container, example, context = {}) {
   const header = add('div', '', container, 'record-card-header');
   add('strong', data.title, header, 'record-issue');
   const badge = add('span', data.label, header, 'record-card-status'); badge.dataset.tone = data.tone;
-  const facts = add('dl', '', container, 'record-card-facts');
+  add('p', data.timeline.slice(0, 2).map(event => `${event.event}: ${event.date}`).join(' · ') || 'Date not provided', container, 'record-card-dates');
+  const more = add('details', '', container); more.dataset.reviewDetail = `entry:${context.sourceKey || ''}:${example.id}`;
+  add('summary', 'Details and original record', more);
+  const facts = add('dl', '', more, 'record-card-facts');
   const field = (label, text) => { const row = add('div', '', facts); add('dt', label, row); return add('dd', text, row); };
   if (example.explanation) field('What happened', example.explanation);
   const where = field('Where', data.building);
@@ -31,7 +34,7 @@ export function renderRecordCard(container, example, context = {}) {
   }
   field('What this tells you', data.outcome);
   if (data.unknowns.length) field('Dates not available', data.unknowns.join(' '));
-  const details = add('details', '', container, 'record-card-original');
+  const details = add('details', '', more, 'record-card-original');
   details.dataset.reviewDetail = `record:${context.sourceKey || ''}:${example.id}`;
   add('summary', `Original wording and source · record ${example.id}`, details);
   add('p', example.originalDescription || example.issue || 'Original wording is not available.', details);
@@ -41,7 +44,7 @@ export function renderRecordCard(container, example, context = {}) {
   try {
     const url = new URL(example.sourceUrl);
     if (url.protocol === 'https:' && url.hostname === 'data.cityofnewyork.us') {
-      const link = add('a', `Open city record ${example.id} ↗`, container, 'record-card-link');
+      const link = add('a', `Open city record ${example.id} ↗`, more, 'record-card-link');
       link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.setAttribute('aria-label', `Open city record ${example.id} in a new tab`);
     }

@@ -52,7 +52,7 @@ const template = `
         <div class="profile-head"><div class="eyebrow">Selected building</div><button id="clear-selection" class="icon-button" aria-label="Clear building selection">×</button></div>
         <h1 id="building-title"></h1><div id="building-location" class="coordinates"></div>
         <div id="building-summary" class="live-records" hidden></div>
-        <div class="building-detail-controls">
+        <details><summary>3D model details</summary><div class="building-detail-controls">
           <label><input id="building-detail-enabled" type="checkbox" checked> Original building textures</label>
           <button id="building-close-up" type="button">Closer view</button>
           <p id="building-detail-status" role="status"></p>
@@ -62,16 +62,16 @@ const template = `
         <div id="review-rating" aria-label="Record review priority"></div>
         <dl class="fact-grid"><div><dt>Modeled height</dt><dd id="height"></dd></div><div><dt>Modeled floors</dt><dd id="floors"></dd></div><div><dt>Footprint area</dt><dd id="area"></dd></div><div><dt>Dataset release</dt><dd><small>${DATASET_VERSION}</small></dd></div></dl>
         <p>Model attributes, which may be estimated. The 3D model may differ from present conditions.</p>
-        <div class="model-id" id="model-id"></div>
+        <div class="model-id" id="model-id"></div></details>
         <button class="primary wide" id="save-building" style="margin-top:18px">Watch this building</button>
         <p id="storage-note" class="notice" hidden>Saving is unavailable in this browser. You can still explore and inspect buildings.</p>
       </section>
-      <section class="panel-section" id="structural-profile">
+      <details class="panel-section" id="structural-profile"><summary>Coverage and reporting</summary>
         <div class="eyebrow">Structural warning signs</div>
         <dl class="signal-list"><div><dt>Façade inspections</dt><dd>Not connected</dd></div><div><dt>Vacate orders</dt><dd>Not connected</dd></div><div><dt>Stop-work orders</dt><dd>Not connected</dd></div><div><dt>Nearby construction permits</dt><dd id="adjacent-status">Not connected</dd></div></dl>
         <p id="no-safety">No live records are connected. Unknown does not mean safe.</p>
         <button id="open-report" class="wide">Report a concern</button>
-      </section>
+      </details>
       <section class="panel-section" id="live-profile" hidden></section>
       <section class="panel-section danger-section" id="case-profile" hidden>
         <div class="risk-label">⚑ DOCUMENTED COLLAPSE · HISTORICAL</div>
