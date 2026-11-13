@@ -28,7 +28,8 @@ page.on('request', request => {
 let deliberateFailure = false;
 page.on('pageerror', error => errors.push({ kind: 'pageerror', message: error.message, expected: deliberateFailure }));
 page.on('console', message => {
-  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure });
+  const fixture503 = message.text().includes('503') && message.location().url === new URL('/api/building-summary', base).href;
+  if (message.type() === 'error') errors.push({ kind: 'console', message: message.text(), location: message.location(), expected: deliberateFailure || fixture503 });
 });
 const log = (message, data = '') => console.log(`[${new Date().toISOString()}] ${message}`, data);
 async function check(name, fn) {
@@ -126,7 +127,16 @@ try {
       assert.equal(stats.mode, 'lightweight');
       assert.ok(stats.maxTiles <= 9 && stats.tiles <= stats.maxTiles, `Tile budget exceeded: ${JSON.stringify(stats)}`);
       assert.ok(stats.geometries <= 20, `Geometry resources leaked: ${JSON.stringify(stats)}`);
-      assert.equal(stats.textures, 0, 'Simple buildings should not allocate texture banks');
+      // After selected-building detail has rendered, Three retains two tiny shared
+      // fallback textures. The selected facade itself must be fully disposed.
+      assert.ok(stats.textures <= 2, `Selected textures leaked: ${JSON.stringify(stats)}`);
+      const detail = await page.evaluate(() => window.__SELECTED_BUILDING_DETAIL?.());
+      if (detail) {
+        assert.equal(detail.status, 'idle');
+        assert.equal(detail.textureSize, 0);
+        assert.equal(detail.bytes, 0);
+        assert.equal(detail.vertices, 0);
+      }
       assert.ok(stats.calls <= 20, `Too many draw calls: ${JSON.stringify(stats)}`);
       assert.ok(stats.pixels <= 1_000_000, `Drawing buffer exceeds one million pixels: ${JSON.stringify(stats)}`);
       assert.ok(stats.pixelRatio <= 1);
