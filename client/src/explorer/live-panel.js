@@ -7,7 +7,7 @@ import './record-summary.css';
 import { createBuildingReviewPanel } from './building-review-panel.js';
 
 // Keep external record text as textContent, never HTML.
-export function createLivePanel({ container, onRetry = () => {}, ratingContainer = null, onRating = () => {}, loadRecords = getBuildingRecordPage, onLoadMore = null }) {
+export function createLivePanel({ container, onRetry = () => {}, ratingContainer = null, summaryContainer = null, onRating = () => {}, loadRecords = getBuildingRecordPage, onLoadMore = null }) {
   if (!container) throw new TypeError('Live records need a container.');
   const doc = container.ownerDocument;
   // Keep manual paging in the connection so flags and record lists share the same rows.
@@ -49,13 +49,19 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
   }
   function render(state) {
     automaticReview.setState(state);
+    if (summaryContainer) {
+      summaryContainer.replaceChildren(); summaryContainer.hidden = !state || state.status === 'idle';
+      if (!summaryContainer.hidden && !summaryContainer.parentElement?.closest('[hidden]')) {
+        const summary = doc.createElement('section'); summaryContainer.append(summary); automaticReview.mount(summary);
+      }
+    }
     const focusedPager = container.contains(doc.activeElement) ? doc.activeElement.dataset?.loadMore : null;
     container.replaceChildren(); container.classList.add('live-records');
     const rating = rateBuilding({ bin: state?.identity?.bin, records: state?.records, adjacency: state?.adjacency });
     if (ratingContainer) renderRating(ratingContainer, rating, RATING_LEVELS);
     onRating(rating);
     if (!state || state.status === 'idle') return;
-    if (!ratingContainer || ratingContainer.closest('[hidden]')) renderRating(element('div', ''), rating, RATING_LEVELS);
+    const embeddedRating = !ratingContainer || ratingContainer.closest('[hidden]');
     element('h2', state.status === 'unverified' ? 'Address found' : 'Official building records');
     if (state.status === 'loading') {
       element('p', 'Matching this footprint to an official NYC building…').setAttribute('role', 'status'); return;
@@ -70,11 +76,13 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
         link.href = `/?view=records&bin=${encodeURIComponent(state.identity.bin)}`;
       }
     }
+    const externalSummaryVisible = summaryContainer && !summaryContainer.hidden && !summaryContainer.parentElement?.closest('[hidden]');
+    if (!externalSummaryVisible && state.identity?.bin) automaticReview.mount(element('section', ''));
+    if (embeddedRating) renderRating(element('div', ''), rating, RATING_LEVELS);
     if (state.message) element('p', state.message).setAttribute('role', 'status');
     if (state.status === 'error' || state.recordsError) retry();
     if (state.status === 'unmatched') element('p', 'No records have been attached to this model. Unknown does not mean safe.');
     if (state.loadingRecords) element('p', 'Automatically fetching DOB and NYC records for this BIN…').setAttribute('role', 'status');
-    if (state.identity?.bin && (state.loadingRecords || state.records || state.recordsError)) automaticReview.mount(element('section', ''));
     renderProblemFlags(container, state);
     if (state.identity?.bin) renderNearby(container, state.adjacency);
     if (!state.records) return;

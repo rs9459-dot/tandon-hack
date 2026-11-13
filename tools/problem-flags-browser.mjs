@@ -8,6 +8,8 @@ const output = 'output/playwright/problem-flags';
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
+// Deterministic checks must never call the paid GPT endpoint.
+await page.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'GPT intentionally disabled in this fixture.' } }) }));
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 try {

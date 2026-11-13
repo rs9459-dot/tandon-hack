@@ -33,3 +33,10 @@ client/public/data/hhp_p2/**
 **/.env*
 **/*.log
 **/.DS_Store
+
+# Server-only GPT endpoint and Vite plugin
+!api
+!api/building-summary.js
+!server
+!server/building-summary.mjs
+!client/tools/buildingSummaryApi.js

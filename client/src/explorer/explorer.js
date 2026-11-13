@@ -51,6 +51,7 @@ const template = `
       <section class="panel-section" id="model-profile">
         <div class="profile-head"><div class="eyebrow">Selected building</div><button id="clear-selection" class="icon-button" aria-label="Clear building selection">×</button></div>
         <h1 id="building-title"></h1><div id="building-location" class="coordinates"></div>
+        <div id="building-summary" class="live-records" hidden></div>
         <div class="building-detail-controls">
           <label><input id="building-detail-enabled" type="checkbox" checked> Original building textures</label>
           <button id="building-close-up" type="button">Closer view</button>
@@ -172,7 +173,7 @@ export function createExplorer({ engine, streamer }) {
     if (selected) { moveTo(selected.x, selected.z, selected.height, true, selected.baseY); setSheet(false); }
   };
   window.__SELECTED_BUILDING_DETAIL = () => detail.stats;
-  const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'),
+  const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'), summaryContainer: $('building-summary'),
     onRetry: () => connection.retry(), onLoadMore: key => connection.loadMoreRecords(key), onRating: rating => {
       const colors = { U: '#92b8c3', A: '#b1c7d0', B: '#e2c173', C: '#f6a453', D: '#ff7365', E: '#ff395a' };
       selectionMaterial.color.set(colors[rating.code] || colors.U);

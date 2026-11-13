@@ -1,22 +1,55 @@
 import { reviewBuildingRecords } from './building-review.js';
 import './building-review-panel.css';
 
+async function fetchGptSummary(bin, { signal } = {}) {
+  const response = await fetch('/api/building-summary', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bin }), signal });
+  let result;
+  try { result = await response.json(); } catch { throw new Error('The GPT summary service is unavailable.'); }
+  if (!response.ok) {
+    const error = new Error(result?.error?.message || 'The GPT summary could not be generated.');
+    error.code = result?.error?.code; throw error;
+  }
+  if (String(result?.bin) !== bin || result?.generation?.provider !== 'openai' || !['complete', 'partial'].includes(result.status)
+    || typeof result.headline !== 'string' || !Array.isArray(result.paragraphs) || result.paragraphs.some(text => typeof text !== 'string') || !Array.isArray(result.sections)) {
+    throw new Error('The GPT response could not be verified for this building.');
+  }
+  return result;
+}
+
 // Keep the scan alive across address-label/nearby-work updates. A new selection
 // or refreshed source snapshot owns a new request, so old pages cannot leak in.
-export function createBuildingReviewPanel({ review = reviewBuildingRecords, loadPage, onRetry = () => {} } = {}) {
+export function createBuildingReviewPanel({ review = reviewBuildingRecords, loadPage, onRetry = () => {}, requestSummary = fetchGptSummary } = {}) {
   let records = null, bin = null, controller = null, target = null, snapshot = null;
   let generation = 0, loading = false, failed = false;
+  let gptBin = null, gptController = null, gptGeneration = 0;
+  let gpt = { status: 'idle', snapshot: null };
+  function setGptBuilding(nextBin) {
+    if (nextBin === gptBin) return;
+    gptController?.abort(); gptGeneration++; gptBin = nextBin;
+    gpt = { status: 'idle', snapshot: null };
+    if (!nextBin || !requestSummary) return;
+    const request = gptController = new AbortController(), version = gptGeneration;
+    gpt = { status: 'loading', snapshot: null };
+    Promise.resolve().then(() => request.signal.aborted ? null : requestSummary(nextBin, { signal: request.signal })).then(result => {
+      if (request.signal.aborted || version !== gptGeneration || String(result?.bin) !== gptBin) return;
+      gpt = { status: 'complete', snapshot: result }; paint();
+    }).catch(error => {
+      if (request.signal.aborted || version !== gptGeneration) return;
+      gpt = { status: error?.code === 'NOT_CONFIGURED' ? 'unavailable' : 'error', snapshot: null }; paint();
+    });
+  }
 
   function cancel() { controller?.abort(); controller = null; generation++; }
   function paint() {
     if (!target) return;
-    renderBuildingReview(target, snapshot, { bin, loading, failed, onRetry });
+    renderBuildingReview(target, gpt.snapshot || snapshot, { bin, loading, failed, onRetry, gpt });
   }
   function setState(state) {
     target = null;
     const nextBin = /^[1-5]\d{6}$/.test(String(state?.identity?.bin || '')) ? String(state.identity.bin) : null;
+    setGptBuilding(nextBin);
     const nextRecords = nextBin && String(state?.records?.bin) === nextBin ? state.records : null;
-    loading = !!nextBin && !!state.loadingRecords;
+    loading = state?.status === 'loading' || !!nextBin && !!state.loadingRecords;
     failed = !!nextBin && !!state.recordsError;
     // Manual paging clones the records object to update flags and the full list.
     // Its retrieval timestamp still identifies the original source snapshot;
@@ -47,11 +80,11 @@ export function createBuildingReviewPanel({ review = reviewBuildingRecords, load
     });
   }
   function mount(container) { target = container; paint(); }
-  function dispose() { cancel(); records = null; bin = null; target = null; snapshot = null; }
+  function dispose() { cancel(); setGptBuilding(null); records = null; bin = null; target = null; snapshot = null; }
   return { setState, mount, dispose };
 }
 
-export function renderBuildingReview(container, snapshot, { bin, loading = false, failed = false, onRetry = () => {} } = {}) {
+export function renderBuildingReview(container, snapshot, { bin, loading = false, failed = false, onRetry = () => {}, gpt = { status: 'idle', snapshot: null } } = {}) {
   const doc = container.ownerDocument;
   const add = (tag, text, parent = container, className) => {
     const node = doc.createElement(tag); node.textContent = text; if (className) node.className = className; parent.append(node); return node;
@@ -60,10 +93,13 @@ export function renderBuildingReview(container, snapshot, { bin, loading = false
   container.replaceChildren(); container.className = 'building-review';
   container.setAttribute('aria-label', 'Automatic building summary');
   const status = snapshot?.status === 'reviewing' ? 'loading' : snapshot?.status || (failed ? 'error' : 'loading');
+  container.dataset.mode = gpt.snapshot ? 'gpt' : 'local'; container.dataset.gptStatus = gpt.status;
   container.dataset.status = status; container.dataset.bin = String(bin || snapshot?.bin || '');
   container.setAttribute('aria-busy', String(status === 'loading'));
-  add('h2', 'Building summary');
-  add('p', 'Automatic review of official city records', container, 'building-review-eyebrow');
+  add('h2', gpt.snapshot ? 'GPT building summary' : 'Building summary');
+  add('p', gpt.snapshot ? 'GPT summary based on official city records' : 'Local summary of official city records', container, 'building-review-eyebrow');
+  if (gpt.status === 'loading') add('p', 'Reading official records and preparing a GPT summary…', container, 'building-gpt-status').setAttribute('role', 'status');
+  else if (['unavailable', 'error'].includes(gpt.status)) add('p', 'GPT summary is unavailable. Showing the local record summary.', container, 'building-gpt-status');
   const progress = add('p', '', container, 'building-review-progress');
   progress.setAttribute('role', 'status'); progress.setAttribute('aria-live', 'polite');
   if (!snapshot) {

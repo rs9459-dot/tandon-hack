@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 
 const browser = await launchBrowser({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+// Deterministic checks must never call the paid GPT endpoint.
+await context.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'GPT intentionally disabled in this fixture.' } }) }));
 const samples = [
   ['350 5th Avenue, Manhattan', '1015862', -73.9857, 40.7484],
   ['1321 Flatbush Avenue, Brooklyn', '3120364', -73.953841, 40.638989],

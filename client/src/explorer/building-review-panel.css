@@ -15,3 +15,5 @@
 .live-records .building-review[data-status="loading"] { border-left-color: #c9e990; }
 .live-records .building-review[data-status="partial"], .live-records .building-review[data-status="error"] { border-left-color: #e9c57e; }
 @media (max-width: 640px) { .live-records .building-review { padding: 12px; margin: 14px 0; } }
+.live-records .building-review .building-gpt-status { margin: 8px 0; font-size: 12px; line-height: 1.5; color: #c5d6d9; }
+#building-summary .building-review { margin-top: 14px; }

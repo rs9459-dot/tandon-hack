@@ -9,6 +9,8 @@ const output = 'output/playwright/rating';
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+// Deterministic checks must never call the paid GPT endpoint.
+await context.route('**/api/building-summary', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_CONFIGURED', message: 'GPT intentionally disabled in this fixture.' } }) }));
 const results = [], errors = [];
 let permitMode = false;
 const label = bin => `${bin} Fixture Street, Manhattan`;
