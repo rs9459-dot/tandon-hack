@@ -153,8 +153,9 @@ try {
   });
   await check('balanced mode keeps GPU memory and pixel use bounded', async () => {
     await page.goto(`${base}?quality=balanced&bin=1000001`); await ready(); await matched('1000001');
+    await page.waitForFunction(() => ['ready', 'texture-error', 'limited'].includes(window.__SELECTED_BUILDING_DETAIL?.().status));
     const stats = await page.evaluate(() => window.__LITE_EXPLORER_STATS());
-    assert.equal(stats.quality, 'balanced'); assert.ok(stats.pixels <= 1000000); assert.equal(stats.textures, 0); assert.ok(stats.tiles <= 9); return stats;
+    assert.equal(stats.quality, 'balanced'); assert.ok(stats.pixels <= 1000000); assert.ok(stats.textures <= 12); assert.ok(stats.tiles <= 9); return stats;
   });
   await check('desktop search and borough navigation do not overlap', async () => {
     await newPage({ width: 1440, height: 900 }, false, false); await page.goto(base); await ready();

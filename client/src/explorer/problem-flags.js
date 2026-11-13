@@ -27,7 +27,8 @@ const structuralTerms = /\b(?:structural|facade|façade|collapse|collapsing|load
 const countRows = rows => rows.reduce((sum, row) => sum + row.count, 0);
 
 /** Flags are review prompts from published records, not inferred building hazards.
- * Record descriptions are only a recent preview; counts cover the source query.
+ * Record descriptions cover the loaded records only (the newest preview plus any older pages the user
+ * loaded); counts cover the source query.
  * This function neither sends alerts nor changes the separate six-level rating.
  */
 export function deriveProblemFlags({ bin, records = null, adjacency = null, now = Date.now() } = {}) {
@@ -88,7 +89,7 @@ export function deriveProblemFlags({ bin, records = null, adjacency = null, now 
       if (section.previewTruncated || section.total > preview.length) {
         coverage.truncated.push(key);
         add(`${key}-limited-preview`, 'data-gap', `${section.label || key}: limited description coverage`,
-          `Only ${preview.length} of ${section.total} record descriptions were loaded. Structural text flags cover this preview only; source counts cover the full query.`, base);
+          `Only ${preview.length} of ${section.total} record descriptions are loaded. Structural text flags cover the loaded records only; source counts cover the full query. Load older records to inspect more descriptions.`, base);
       }
     }
   }
