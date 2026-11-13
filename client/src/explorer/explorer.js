@@ -173,7 +173,7 @@ export function createExplorer({ engine, streamer }) {
   };
   window.__SELECTED_BUILDING_DETAIL = () => detail.stats;
   const livePanel = createLivePanel({ container: $('live-profile'), ratingContainer: $('review-rating'),
-    onRetry: () => connection.retry(), onRating: rating => {
+    onRetry: () => connection.retry(), onLoadMore: key => connection.loadMoreRecords(key), onRating: rating => {
       const colors = { U: '#92b8c3', A: '#b1c7d0', B: '#e2c173', C: '#f6a453', D: '#ff7365', E: '#ff395a' };
       selectionMaterial.color.set(colors[rating.code] || colors.U);
       engine.invalidate?.();

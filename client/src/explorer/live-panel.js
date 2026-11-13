@@ -1,11 +1,15 @@
 import { rateBuilding, RATING_LEVELS } from './rating.js';
 import { renderRating, renderNearby } from './rating-panel.js';
 import { renderProblemFlags } from './problem-flags-panel.js';
+import { RECORD_PAGE_LIMIT } from './nyc-api.js';
 
 // Keep external record text as textContent, never HTML.
-export function createLivePanel({ container, onRetry = () => {}, ratingContainer = null, onRating = () => {} }) {
+export function createLivePanel({ container, onRetry = () => {}, ratingContainer = null, onRating = () => {}, onLoadMore = null }) {
   if (!container) throw new TypeError('Live records need a container.');
   const doc = container.ownerDocument;
+  // Every state change re-renders the panel: remember which record lists are open (per building) and which
+  // "load older" control had focus, so paging neither collapses the list nor drops keyboard focus.
+  const openLists = new Set();
   const element = (tag, text, parent = container) => {
     const node = doc.createElement(tag); node.textContent = text; parent.append(node); return node;
   };
@@ -22,6 +26,7 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
     button.type = 'button'; button.onclick = onRetry;
   }
   function render(state) {
+    const focusedPager = container.contains(doc.activeElement) ? doc.activeElement.dataset?.loadMore : null;
     container.replaceChildren(); container.classList.add('live-records');
     const rating = rateBuilding({ bin: state?.identity?.bin, records: state?.records, adjacency: state?.adjacency });
     if (ratingContainer) renderRating(ratingContainer, rating, RATING_LEVELS);
@@ -66,8 +71,14 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
       const counts = element('ul', '', group);
       for (const row of section.counts || []) element('li', `${row.status}${row.class ? ` · Class ${row.class}` : ''}: ${row.count}`, counts);
       if (section.records?.length) {
-        const details = element('details', '', group);
-        element('summary', `View ${section.records.length} recent records of ${section.total}`, details);
+        const details = element('details', '', group), listKey = `${state.records.bin}:${section.key}`;
+        const loaded = section.records.length, remaining = Math.max(0, section.total - loaded), paging = section.paging || {};
+        details.open = openLists.has(listKey);
+        details.addEventListener('toggle', () => { if (details.open) openLists.add(listKey); else openLists.delete(listKey); });
+        const summary = element('summary', remaining ? `View ${loaded} most recent of ${section.total} records` : `View all ${loaded} records`, details);
+        element('p', remaining
+          ? `Showing the newest ${loaded} of ${section.total}, newest first. Problem flags read only these ${loaded} descriptions; status counts above cover all ${section.total}.`
+          : `All ${loaded} records from this source are listed, newest first.`, details).className = 'record-coverage';
         const list = element('ol', '', details); list.className = 'record-list';
         for (const record of section.records) {
           const item = element('li', '', list);
@@ -77,6 +88,18 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
           if (record.currentStatus) element('p', `Current status: ${record.currentStatus}`, item);
           if (record.hearingStatus) element('p', `Hearing: ${record.hearingStatus}`, item);
         }
+        // Explicit, bounded paging: each press fetches one page of older records for this source and BIN only.
+        const pagerStatus = element('p', paging.loading ? 'Loading older records…' : paging.error || (paging.added != null ? `Loaded ${paging.added} older record${paging.added === 1 ? '' : 's'}.` : ''), details);
+        pagerStatus.setAttribute('role', 'status'); pagerStatus.className = paging.error ? 'record-page-error' : 'record-page-status';
+        if (paging.shifted) element('p', `This source returned fewer records than its count of ${section.total}; it may have been updated since the count was taken. Refresh the official records for a complete listing.`, details);
+        if (onLoadMore && remaining && !paging.exhausted) {
+          const more = element('button', paging.loading ? 'Loading older records…' : paging.error ? 'Retry loading older records'
+            : `Load ${Math.min(RECORD_PAGE_LIMIT, remaining)} older record${Math.min(RECORD_PAGE_LIMIT, remaining) === 1 ? '' : 's'}`, details);
+          more.type = 'button'; more.dataset.loadMore = section.key;
+          if (paging.loading) more.setAttribute('aria-disabled', 'true');   // stays focusable while its page loads
+          more.onclick = () => { if (!paging.loading) { openLists.add(listKey); onLoadMore(section.key); } };
+          if (focusedPager === section.key) more.focus();
+        } else if (focusedPager === section.key) summary.focus();   // the pager is gone: everything is loaded
       }
     }
     if (failed) retry();

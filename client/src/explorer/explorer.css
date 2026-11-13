@@ -149,6 +149,10 @@ html body #explorer .live-records ul, html body #explorer .live-records ol { pad
 html body #explorer .live-records li { margin-bottom: 12px; line-height: 1.5; }
 html body #explorer .live-records dl { display: grid; gap: 8px; }
 html body #explorer .live-records dd { margin: 0; }
+html body #explorer .live-records .record-coverage { font-size: 11px; color: #a9c2c2; }
+html body #explorer .live-records .record-page-error { color: #ffb0a3; }
+html body #explorer .live-records button[data-load-more] { margin-top: 4px; }
+html body #explorer .live-records button[aria-disabled="true"] { opacity: .6; cursor: progress; }
 html body #explorer .map-tools { max-width: calc(100% - 48px); align-items: center; }
 html body #explorer .quality-control { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border: 1px solid #425a60; border-radius: 8px; background: #10282d; color: #b6c8ca; white-space: nowrap; }
 html body #explorer .quality-control select { min-height: 32px; background: #20383e; color: #edf4f3; border: 1px solid #577379; border-radius: 5px; padding: 5px; font: inherit; }
