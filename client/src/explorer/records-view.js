@@ -30,7 +30,8 @@ export function startRecordsView({ fallback = false } = {}) {
   const binStatus = root.querySelector('#records-bin-status');
   const result = root.querySelector('#records-result');
   let current = null;
-  const panel = createLivePanel({ container: result, onRetry: () => current && selectBuilding(current, { force: true }) });
+  const panel = createLivePanel({ container: result, onRetry: () => current && selectBuilding(current, { force: true }),
+    onLoadMore: key => connection.loadMoreRecords(key) });
   const connection = createBuildingConnection({ onState: state => panel.render(state), nearby: getNearbyWork });
 
   async function selectBuilding(address, { force = false } = {}) {
