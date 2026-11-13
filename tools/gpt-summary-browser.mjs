@@ -63,6 +63,7 @@ try {
     assert.doesNotMatch(await page.locator('.building-review').textContent(), /Summary for 1000999/);
   });
   await check('the 3D selected-building panel shows summary before rating and model facts', async () => {
+    await page.evaluate(() => localStorage.removeItem('sign-nyc:building-searches:v1'));
     await page.goto(`${base}?quality=low`);
     await page.waitForFunction(() => !!window.__BUILDING_EXPLORER, { timeout: 45000 });
     await page.evaluate(() => window.__BUILDING_EXPLORER.showCase());

@@ -1,10 +1,11 @@
 import * as defaultApi from './nyc-api.js';
 import { interiorPoint, officialInteriorPoint, matchFootprints } from './identity.js';
 import { unproject } from '../shared/geo.js';
+import { browserSearchAccess } from './search-access.js';
 
 // Each selection owns its requests. Even APIs that finish after abort cannot
 // publish a previous building's records into the current profile.
-export function createBuildingConnection({ onState, onIdentity = () => {}, api = defaultApi, nearby = null }) {
+export function createBuildingConnection({ onState, onIdentity = () => {}, api = defaultApi, nearby = null, access = browserSearchAccess() }) {
   let generation = 0, controller = null, last = null, active = null;
   let state = { status: 'idle', identity: null, records: null };
   const publish = next => { state = { ...state, ...next }; onState(state); };
@@ -49,6 +50,15 @@ export function createBuildingConnection({ onState, onIdentity = () => {}, api =
   }
   async function loadRecords(identity, request, { force = false } = {}) {
     if (!request.current()) return;
+    // Count only a verified BIN, before exposing it to automatic GPT review or
+    // loading agency/nearby records. Reopening the same BIN costs no new search.
+    const allowance = access?.authorize(identity.bin);
+    if (allowance && !allowance.allowed) {
+      publish({ status: 'access-required', identity: null, records: null, loadingRecords: false,
+        access: allowance, message: allowance.href ? 'Your available demo building searches are used. Open the pricing page to continue.' : 'A verified NYC building identifier is required.' });
+      controller?.abort();
+      return;
+    }
     publish({ status: 'matched', identity, loadingRecords: true });
     onIdentity(identity);
     if (nearby) void loadNearby(identity, request, force);
@@ -113,7 +123,7 @@ export function createBuildingConnection({ onState, onIdentity = () => {}, api =
       const identity = { ...official, label: options.label || `NYC building ${official.bin}`, modelMatched: true };
       // Address is cosmetic; records can load even when reverse geocoding fails.
       void loadRecords(identity, request, options);
-      if (!options.label && api.resolveAddress) {
+      if (request.current() && !options.label && api.resolveAddress) {
         try {
           const point = interiorPoint(record), [lon, lat] = unproject(...point);
           const address = await api.resolveAddress(official.bin, lon, lat, { signal: request.signal });

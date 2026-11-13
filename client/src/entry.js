@@ -9,7 +9,7 @@ if (legacy && url.searchParams.has('explorer')) {
 }
 if (explorer) {
   document.body.classList.add('building-explorer');
-  document.title = 'NYC Building Watch';
+  document.title = 'Safe to Sign NYC';
   const profile = choosePerformanceProfile({ quality: url.searchParams.get('quality'),
     coarsePointer: matchMedia('(pointer: coarse)').matches, viewportWidth: innerWidth,
     deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency,
@@ -35,7 +35,7 @@ if (explorer) {
     url.searchParams.set('noshadow', '1');
   }
   history.replaceState(null, '', url);
-  document.querySelector('#loading h1').textContent = 'NYC Building Watch';
+  document.querySelector('#loading h1').textContent = 'Safe to Sign NYC';
   document.querySelector('#loading p').textContent = 'Opening the lightweight neighborhood map…';
   const hint = document.createElement('span');
   hint.className = 'boot-hint'; hint.textContent = 'Simple building shapes. Nearby tiles only.';
@@ -57,7 +57,11 @@ window.addEventListener('city-boot-error', e => fail('City assets could not load
 const openRecords = fallback => import('./explorer/records-view.js')
   .then(({ startRecordsView }) => startRecordsView({ fallback }))
   .catch(error => { console.error(error); fail('The records view could not start. Check your connection and retry.'); });
-if (explorer && url.searchParams.get('view') === 'records') {
+if (explorer && url.searchParams.get('view') === 'pricing') {
+  // Plans never create a graphics context or download city tiles.
+  await import('./explorer/pricing-view.js').then(({ startPricingView }) => startPricingView())
+    .catch(error => { console.error(error); fail('The plans page could not load. Please retry.'); });
+} else if (explorer && url.searchParams.get('view') === 'records') {
   // This branch deliberately precedes canvas creation: records never need WebGL.
   await openRecords(false);
 } else {
