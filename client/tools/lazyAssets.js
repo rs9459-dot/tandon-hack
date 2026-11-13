@@ -143,8 +143,24 @@ export function lazyAssets({ publicDir, cacheDir }) {
     }
   }
 
+  // Programmatic access for scripts (CI fixtures): same validation, verification and atomic write as a request.
+  async function fetchAsset(relative) {
+    const rel = path.posix.normalize(String(relative).replace(/^\/+/, ''));
+    if (!BANKS.includes(rel.split('/')[0]) || rel.startsWith('..') || rel.includes('\0') || rel.includes('\\') || rel.endsWith('.part')) {
+      throw new Error(`${relative}: not a release asset path`);
+    }
+    const target = path.join(publicDir, rel);
+    if ((await fsp.stat(target).catch(() => null))?.isFile()) return target;
+    if (!online) throw new Error(`${rel}: missing and VALDRADA_LAZY=0`);
+    const entry = (await loadIndex()).get(rel);
+    if (!entry) throw new Error(`${rel}: not in release ${RELEASE}`);
+    await ensure(rel, entry, target);
+    return target;
+  }
+
   return {
     name: 'valdrada-lazy-assets',
+    api: { fetchAsset, release: RELEASE },
     configureServer(server) {
       if (online) console.log(`[lazy-assets] city assets missing from client/public are fetched from ${REPO}@${RELEASE} on demand`);
       server.middlewares.use((req, res, next) => { handle(req, res, next, [publicDir]).catch(next); });

@@ -1,16 +1,16 @@
 // Isolated, deterministic phone/browser regression checks. Never connects to a user's browser.
 // Start npm run dev, then node tools/explorer-mobile-browser.mjs.
-import { chromium } from 'playwright';
+import { EXPLORER_URL, launchBrowser } from './browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { unproject } from '../client/src/shared/geo.js';
 import { interiorPoint } from '../client/src/explorer/identity.js';
 
-const base = process.env.EXPLORER_URL || 'http://127.0.0.1:5219/';
+const base = EXPLORER_URL;
 const output = path.resolve('output/playwright/mobile');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
+const browser = await launchBrowser({ headless: true, args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
 const results = [], pageErrors = [], fixtures = new Map();
 let page, context, requestPaths = [];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
