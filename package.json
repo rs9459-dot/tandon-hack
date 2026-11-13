@@ -15,6 +15,7 @@
     "test:browser": "node tools/explorer-browser.mjs",
     "test:addresses": "node --test client/tools/tests/address*.mjs client/tools/tests/identity.mjs client/tools/tests/connection*.mjs client/tools/tests/nyc-api.mjs",
     "test:ratings": "node --test client/tools/tests/rating.mjs client/tools/tests/adjacency.mjs",
+    "test:records": "node --test client/tools/tests/nyc-api.mjs client/tools/tests/record-summary.mjs client/tools/tests/building-review.mjs",
     "audit:addresses": "node tools/address-coverage.mjs"
   },
   "dependencies": {
