@@ -3,6 +3,7 @@ import { renderRating, renderNearby } from './rating-panel.js';
 import { renderProblemFlags } from './problem-flags-panel.js';
 import { getBuildingRecordPage, RECORD_PAGE_LIMIT } from './nyc-api.js';
 import { summarizeRecord } from './record-summary.js';
+import { renderRecordCard } from './record-card.js';
 import './record-summary.css';
 import { createBuildingReviewPanel } from './building-review-panel.js';
 
@@ -28,24 +29,13 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
     const button = element('button', label);
     button.type = 'button'; button.onclick = onRetry;
   }
-  function renderRecord(section, record, list) {
+  function renderRecord(section, record, list, identity) {
     const summary = summarizeRecord(section.key, record);
     const item = element('li', '', list); item.className = 'record-summary';
-    element('strong', summary.issue, item).className = 'record-issue';
-    if (summary.explanation) element('p', summary.explanation, item).className = 'record-explanation';
-    element('p', summary.status, item).className = 'record-status';
-    if (summary.severity) element('p', summary.severity, item).className = 'record-severity';
-    for (const date of summary.dates) element('p', date, item).className = 'record-date';
-    const original = element('details', '', item); original.className = 'record-original';
-    element('summary', `Original city record · #${record.id}`, original);
-    element('p', record.description, original);
-    if (record.violationNumber) element('p', `Violation number: ${record.violationNumber}`, original);
-    sourceLink(record.sourceUrl, original);
-    element('p', `Published status: ${record.status}`, original);
-    if (record.dispositionComments) element('p', `Disposition: ${record.dispositionComments}`, original);
-    if (record.certificationStatus) element('p', `Certification: ${record.certificationStatus}`, original);
-    if (record.currentStatus) element('p', `Current status: ${record.currentStatus}`, original);
-    if (record.hearingStatus) element('p', `Hearing: ${record.hearingStatus}`, original);
+    renderRecordCard(item, { ...summary, id: record.id, originalDescription: record.description, publishedStatus: record.status,
+      sourceUrl: record.sourceUrl, sourceDetails: { 'Violation number': record.violationNumber, Disposition: record.dispositionComments,
+        Certification: record.certificationStatus, 'Current status': record.currentStatus, Hearing: record.hearingStatus } },
+    { sourceKey: section.key, bin: identity?.bin, address: identity?.label });
   }
   function render(state) {
     automaticReview.setState(state);
@@ -114,7 +104,7 @@ export function createLivePanel({ container, onRetry = () => {}, ratingContainer
           ? `Showing the newest ${loaded} of ${section.total}, newest first. Problem flags read only these ${loaded} descriptions; status counts above cover all ${section.total}.`
           : `All ${loaded} records from this source are listed, newest first.`, details).className = 'record-coverage';
         const list = element('ol', '', details); list.className = 'record-list';
-        for (const record of section.records) renderRecord(section, record, list);
+        for (const record of section.records) renderRecord(section, record, list, state.identity);
         // Explicit, bounded paging: each press fetches one page of older records for this source and BIN only.
         const pagerStatus = element('p', paging.loading ? 'Loading older records…' : paging.error || (paging.added != null ? `Loaded ${paging.added} older record${paging.added === 1 ? '' : 's'}.` : ''), details);
         pagerStatus.setAttribute('role', 'status'); pagerStatus.className = paging.error ? 'record-page-error' : 'record-page-status';
