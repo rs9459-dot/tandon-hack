@@ -76,7 +76,9 @@ try {
     await page.waitForTimeout(200);
     assert.ok(await page.evaluate(() => window.__LITE_EXPLORER_STATS().textures <= 2));
     const images = await page.evaluate(() => window.__TEST_GPU_IMAGES());
-    assert.ok(images.every(image => image.width <= 1 && image.height <= 1), JSON.stringify(images));
+    // Three retains tiny shared fallback textures (largest measured allocation: 16×16).
+    // Every selection-owned 512×512 wall image must be gone.
+    assert.ok(images.length <= 4 && images.every(image => image.width <= 16 && image.height <= 16), JSON.stringify(images));
   });
   await check('rapid selection cancels stale texture work and repeated selections remain bounded', async () => {
     await page.route('**/textures/*.jpg', async route => { await new Promise(r => setTimeout(r, 350)); await route.continue().catch(() => {}); });
