@@ -123,14 +123,19 @@ export function renderBuildingReview(container, snapshot, { bin, address, loadin
   const activeTopics = [...new Set(sections.flatMap(source => (source.themes || []).filter(theme => theme.active).map(theme => theme.label.toLowerCase())))];
   const pastTopics = [...new Set(sections.flatMap(source => (source.themes || []).filter(theme => theme.resolved).map(theme => theme.label.toLowerCase())))];
   const paragraphs = snapshot.paragraphs?.length ? snapshot.paragraphs : [snapshot.summary || ''];
-  const longSummary = paragraphs.join(' ').split(/\s+/).length > 120;
+  const longSummary = !gpt.snapshot && paragraphs.join(' ').split(/\s+/).length > 120;
   const brief = activeTopics.length
     ? `Open records concern ${activeTopics.slice(0, 3).join(', ')}${activeTopics.length > 3 ? ' and other issues' : ''}.`
     : pastTopics.length ? 'The records read so far show closed or resolved issues.' : 'No issues have been identified in the records read so far.';
   if (longSummary) {
     add('p', brief, container, 'building-review-narrative');
     if (pastTopics.length) add('p', `Past records include ${pastTopics.slice(0, 2).join(' and ')}. See the violation list for dates and outcomes.`, container, 'building-review-narrative');
-  } else for (const paragraph of paragraphs) add('p', paragraph, container, 'building-review-narrative');
+  } else for (const paragraph of paragraphs) {
+    const line = add('p', '', container, 'building-review-narrative');
+    const labeled = paragraph.match(/^(What[’']s wrong|Still open|Resolved):\s*([\s\S]*)$/i);
+    if (labeled) { add('strong', `${labeled[1]}: `, line); line.append(doc.createTextNode(labeled[2])); }
+    else line.textContent = paragraph;
+  }
   add('p', `Records are not a safety inspection.${status === 'complete' ? '' : ' Some records have not been checked yet.'}`, container, 'building-review-limitation');
   if (longSummary) {
     const full = add('details', '', container); full.dataset.reviewDetail = 'full-summary';

@@ -11,7 +11,7 @@ Use only the supplied evidence for the exact BIN. Explain the main reported issu
 Use canonical per-source totals provided separately. Never add overlapping DOB sources into a combined incident count. Distinguish full-source totals from the narratives actually reviewed.
 A paid penalty, certified correction, closed complaint, or resolved record does not by itself establish a physical repair or structural safety. Do not infer a repair date, a current order, a collapse prediction, or an engineering assessment.
 Keep unavailable sources and incomplete reviews explicit. Do not invent the meaning of unknown codes. Distinguish paperwork and energy reporting from reported physical conditions. Retain negations. Prioritize active structural, facade, fire/exit and construction-related records while retaining relevant resolved history.
-Return at most 100 words in two short plain-text paragraphs. Lead with the main open issues in everyday language, then relevant resolved history and essential uncertainty. Do not list source totals, batch processing details or long record IDs in the prose; those are available in the separate violation list. Do not write HTML, links, a numerical safety score, or a safety guarantee.`;
+Do not write HTML, links, a numerical safety score, or a safety guarantee. Keep language simple and concrete.`;
 
 // Preserve the actual narrative and agency event fields. No browser-supplied
 // descriptions reach GPT: the server independently retrieves all these values.
@@ -44,7 +44,9 @@ export function createBuildingSummaryService({
       const response = await fetchImpl(API_URL, {
         method: 'POST', signal: controller.signal,
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, store: false, instructions, input: JSON.stringify(input), max_output_tokens: final ? 2400 : 1600 }),
+        body: JSON.stringify({ model, store: false, instructions: instructions + (final
+          ? '\nReturn exactly three short paragraphs, at most 100 words TOTAL, starting with these labels: "What’s wrong:", "Still open:", "Resolved:". Explain the actual problems in everyday English, not agency category names. Say "missing boiler inspection reports" instead of "boiler reporting compliance". Under Still open state what remains unresolved in city records. Under Resolved state what the agency has closed or dismissed; never claim that this proves repairs. If nothing is known for a section, say so. Mention incomplete coverage briefly if relevant. Do not include record IDs, BINs, source totals, batch counts, technical codes, or an introductory paragraph. The separate violation list provides the evidence.'
+          : '\nThis is an INTERNAL evidence review, not the user-facing summary. Preserve significant open and closed issues, exceptions, uncertainty, and record identifiers for the final synthesis. Be concise but do not omit serious conditions.'), input: JSON.stringify(input), max_output_tokens: final ? 2400 : 1600 }),
       });
       if (!response.ok) throw error(response.status === 429 ? 'MODEL_RATE_LIMITED' : 'MODEL_ERROR', response.status === 429 ? 'The GPT service is busy. Please retry later.' : 'The GPT service could not complete this summary.', response.status === 429 ? 429 : 502);
       const body = await response.json();
@@ -124,7 +126,7 @@ export function createBuildingSummaryService({
           }
         }
         await Promise.all([worker(), worker()]);
-        summary = await ask({ task: 'Synthesize these evidence-grounded batch reviews into a concise building overview. They collectively cover every record indicated by rowsReviewed. Use the separate canonical source totals, not sums inferred from prose. Clearly state incomplete coverage, main active issues, resolved history, and what cannot be concluded. Include source/record IDs for specific examples.', ...common, batchReviews: partials }, signal, true);
+        summary = await ask({ task: 'Synthesize these evidence-grounded batch reviews into a concise building overview. They collectively cover every record indicated by rowsReviewed. Use the separate canonical source totals, not sums inferred from prose. Clearly state incomplete coverage, main active issues, resolved history, and what cannot be concluded. Use exactly the three requested short labeled paragraphs; omit identifiers and source totals.', ...common, batchReviews: partials }, signal, true);
       }
       return { ...review, headline: 'GPT building record summary', summary, paragraphs: summary.split(/\n\s*\n/).filter(Boolean), generation: { provider: 'openai', model, inputBatches: Math.max(1, batches.length), method: batches.length > 1 ? 'record-batches-and-synthesis' : 'all-reviewed-records' }, generatedAt: new Date(now()).toISOString(), cached: false };
     } catch (reason) {
