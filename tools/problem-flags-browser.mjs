@@ -1,12 +1,12 @@
 // Synthetic, BIN-scoped evidence: this does not assert findings about real properties.
-import { chromium } from 'playwright';
+import { EXPLORER_URL, launchBrowser } from './browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
-const base = process.env.EXPLORER_URL || 'http://127.0.0.1:5219/';
+const base = EXPLORER_URL;
 const output = 'output/playwright/problem-flags';
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const browser = await launchBrowser({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));

@@ -1,8 +1,8 @@
 // Deterministic integration coverage; official live address audit is a separate command.
-import { chromium } from 'playwright';
+import { EXPLORER_URL, launchBrowser } from './browser.mjs';
 import assert from 'node:assert/strict';
 
-const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const browser = await launchBrowser({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
 const samples = [
   ['350 5th Avenue, Manhattan', '1015862', -73.9857, 40.7484],
@@ -32,7 +32,7 @@ async function search(label) {
   await page.getByRole('option').filter({ hasText: label }).click();
 }
 try {
-  await page.goto('http://127.0.0.1:5219/?view=records');
+  await page.goto(`${EXPLORER_URL}?view=records`);
   for (const [label, bin] of samples.slice(0, 5)) {
     const before = queries.length;
     await search(label);
@@ -55,7 +55,7 @@ try {
   assert.ok(!(await page.locator('#records-result').textContent()).includes('BIN 5000063'), 'Previous building records cleared');
   assert.equal(new URL(page.url()).searchParams.has('bin'), false);
   console.log('PASS address without BIN remains searchable and clears old records');
-  await page.goto('http://127.0.0.1:5219/');
+  await page.goto(EXPLORER_URL);
   await page.waitForFunction(() => window.__BUILDING_EXPLORER?.picker.count > 0);
   await search(samples[5][0]);
   await page.getByRole('heading', { name: 'Address found', exact: true }).waitFor();

@@ -1,0 +1,122 @@
+# Explorer regression checks (issue #10). Required checks: unit, build, browser.
+# No job downloads the 3.3 GB tile bank: unit tests fetch only the ~40 tiles they read (client/tools/fetch-test-tiles.mjs),
+# and the dev server's lazy loader streams the few tiles each browser check views. Both verify SHA-256 against the
+# pinned v0.7.1 release listing. NYC services are mocked in every browser check, so results never depend on them.
+name: explorer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: explorer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Restore release tiles
+        uses: actions/cache@v4
+        with:
+          path: |
+            client/public/tiles
+            .cache
+          key: valdrada-v0.7.1-tiles-${{ github.run_id }}-unit
+          restore-keys: valdrada-v0.7.1-tiles-
+      - name: Fetch the tiles the unit tests read
+        run: node client/tools/fetch-test-tiles.mjs
+      - name: Unit, geometry, identity/API, ratings/flags and performance-policy tests
+        working-directory: client
+        run: node --test tools/tests/*.mjs
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      # client/public holds no city banks on CI, so this compiles the sources without copying assets.
+      - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      EXPLORER_MOCK_NYC: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Restore release tiles
+        uses: actions/cache@v4
+        with:
+          path: |
+            client/public/tiles
+            .cache
+          key: valdrada-v0.7.1-tiles-${{ github.run_id }}-browser
+          restore-keys: valdrada-v0.7.1-tiles-
+      - name: Start the dev server
+        id: server
+        run: |
+          nohup npm run dev > dev-server.log 2>&1 &
+          curl -sf -o /dev/null --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:5219/
+      # Each harness is its own step so a failure names the area; later steps still run.
+      - name: Explorer acceptance
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node tools/explorer-browser.mjs
+      - name: Phone and records-only checks
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node tools/explorer-mobile-browser.mjs
+      - name: Address search and records
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node tools/address-browser.mjs
+      - name: Review ratings
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node tools/rating-browser.mjs
+      - name: Problem flags
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node tools/problem-flags-browser.mjs
+      - name: Upload screenshots and reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: explorer-browser-reports
+          path: |
+            output/playwright
+            dev-server.log
+          retention-days: 14
+          if-no-files-found: warn
