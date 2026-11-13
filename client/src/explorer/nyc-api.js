@@ -59,7 +59,16 @@ async function requestJson(url, { signal } = {}) {
     throw new NycApiError('NETWORK_ERROR', 'Could not reach NYC data services. Check your connection and retry.');
   } finally { clearTimeout(timer); signal?.removeEventListener('abort', cancel); }
 }
-function dataUrl(dataset, params) { return `${OPEN_DATA}${dataset}.json?${new URLSearchParams(params)}`; }
+// Optional NYC Open Data app token: raises the per-IP throttle that a live demo can hit. App tokens identify the
+// client and are visible in the bundle by design; never put the account's secret token here. A query parameter,
+// not the X-App-Token header, keeps these requests free of CORS preflights.
+let appToken = String(import.meta.env?.VITE_NYC_APP_TOKEN ?? '').trim();
+export function setNycAppToken(token) { appToken = String(token ?? '').trim(); }
+function dataUrl(dataset, params) {
+  const query = new URLSearchParams(params);
+  if (appToken) query.set('$$app_token', appToken);
+  return `${OPEN_DATA}${dataset}.json?${query}`;
+}
 function requireRows(value, limit) {
   if (!Array.isArray(value) || value.some(row => !row || typeof row !== 'object' || Array.isArray(row))) throw invalid('NYC data service returned an unexpected record format.');
   if (limit && value.length >= limit) throw invalid('NYC data returned too many matches to identify this building reliably.');

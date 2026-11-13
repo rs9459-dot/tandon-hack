@@ -59,6 +59,8 @@ Watching a building currently saves it locally; no background monitoring or outb
 
 Published records load on selection; this is not background citywide monitoring or a structural safety assessment. Missing records do not establish safety. The official address index covers all five boroughs, but a search result is not a guarantee of a matching historical 3D model or complete records. See [address coverage](docs/address-coverage.md) and [case evidence](docs/explorer-evidence.md). Accounts, automated alerts and public hosting remain outside this demo.
 
+Live record lookups are unauthenticated by default, and NYC Open Data throttles them per IP address; a busy demo can see "NYC data service is busy". To raise that limit, create a free app token in a NYC Open Data account and start the server with `VITE_NYC_APP_TOKEN=<token> npm run dev` (or put it in `client/.env.local`). The token is added to Open Data queries as `$$app_token`, never to GeoSearch. An app token only identifies the client and is visible in the built page; never use the account's secret token. An invalid token makes Open Data reject every lookup with HTTP 403.
+
 To intentionally refresh the one HPD snapshot:
 
 ```sh

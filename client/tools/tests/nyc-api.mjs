@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test, afterEach } from 'node:test';
-import { searchAddresses, resolveAddress, getFootprintsByBin, getFootprintsAt, getBuildingRecords, getBuildingRecordPage, parseSearchResults, normalizeFootprints, clearNycCache, validateBin, publishedStatusState } from '../../src/explorer/nyc-api.js';
+import { searchAddresses, resolveAddress, getFootprintsByBin, getFootprintsAt, getBuildingRecords, getBuildingRecordPage, parseSearchResults, normalizeFootprints, clearNycCache, validateBin, publishedStatusState, setNycAppToken } from '../../src/explorer/nyc-api.js';
 const realFetch = globalThis.fetch;
-afterEach(() => { globalThis.fetch = realFetch; clearNycCache(); });
+afterEach(() => { globalThis.fetch = realFetch; clearNycCache(); setNycAppToken(''); });
 const point = { type: 'Point', coordinates: [-73.953841, 40.638989] };
 const feature = (bin = '3120364') => ({ geometry: point, properties: { label: '1321 FLATBUSH AVENUE', addendum: { pad: { bin, bbl: '3052110073' } } } });
 const footprint = { bin: '3120364', base_bbl: '3052110073', the_geom: { type: 'MultiPolygon', coordinates: [[[[-73.954, 40.638], [-73.953, 40.638], [-73.953, 40.639], [-73.954, 40.638]]]] } };
@@ -189,4 +189,17 @@ test('record pagination remains bounded, validates identity and rejects invalid 
 test('explicit unserved ECB dismissal category is resolved, with negations remaining unknown', () => {
   assert.equal(publishedStatusState('dob', 'VP*-VIOLATION UNSERVED ECB- DISMISSED'), 'resolved');
   assert.equal(publishedStatusState('dob', 'VP*-VIOLATION UNSERVED ECB- NOT DISMISSED'), 'unknown');
+});
+
+test('an optional Open Data app token rides on dataset queries only, never on GeoSearch', async () => {
+  const seen = [];
+  globalThis.fetch = async raw => { seen.push(new URL(raw)); return raw.includes('geosearch') ? response({ features: [feature()] }) : response([footprint]); };
+  await getFootprintsByBin('3120364');
+  assert.equal(seen[0].searchParams.get('$$app_token'), null);
+  clearNycCache(); setNycAppToken('  demo-token  ');
+  await getFootprintsByBin('3120364');
+  await searchAddresses('1321 Flatbush Avenue');
+  assert.equal(seen[1].searchParams.get('$$app_token'), 'demo-token');
+  assert.equal(seen[2].hostname, 'geosearch.planninglabs.nyc');
+  assert.equal(seen[2].searchParams.get('$$app_token'), null);
 });
